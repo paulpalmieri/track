@@ -1,0 +1,184 @@
+import "server-only";
+import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { getDb } from "./db";
+import { exercises, sets, weights, workouts, type Exercise, type ExerciseKind } from "./db/schema";
+
+export type WorkoutExercise = { exerciseId: number; name: string; kind: ExerciseKind; sets: number[] };
+export type WorkoutDetail = { id: number; date: string; note: string | null; exercises: WorkoutExercise[] };
+
+async function attachSets(rows: { id: number; date: string; note: string | null }[]): Promise<WorkoutDetail[]> {
+  if (!rows.length) return [];
+  const setRows = await getDb()
+    .select({
+      workoutId: sets.workoutId,
+      exerciseId: sets.exerciseId,
+      value: sets.value,
+      name: exercises.name,
+      kind: exercises.kind,
+    })
+    .from(sets)
+    .innerJoin(exercises, eq(exercises.id, sets.exerciseId))
+    .where(inArray(sets.workoutId, rows.map((r) => r.id)))
+    .orderBy(asc(sets.workoutId), asc(sets.position));
+
+  const byWorkout = new Map<number, WorkoutExercise[]>();
+  for (const s of setRows) {
+    const list = byWorkout.get(s.workoutId) ?? [];
+    // Consecutive sets of the same exercise are grouped together.
+    const last = list[list.length - 1];
+    if (last && last.exerciseId === s.exerciseId) last.sets.push(s.value);
+    else list.push({ exerciseId: s.exerciseId, name: s.name, kind: s.kind, sets: [s.value] });
+    byWorkout.set(s.workoutId, list);
+  }
+  return rows.map((r) => ({ ...r, exercises: byWorkout.get(r.id) ?? [] }));
+}
+
+export async function listWorkouts(opts: { from?: string; to?: string; limit?: number; offset?: number } = {}) {
+  const conds = [];
+  if (opts.from) conds.push(gte(workouts.date, opts.from));
+  if (opts.to) conds.push(lte(workouts.date, opts.to));
+  const rows = await getDb()
+    .select({ id: workouts.id, date: workouts.date, note: workouts.note })
+    .from(workouts)
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(desc(workouts.date), desc(workouts.id))
+    .limit(opts.limit ?? 50)
+    .offset(opts.offset ?? 0);
+  return attachSets(rows);
+}
+
+export async function countWorkouts(): Promise<number> {
+  const [row] = await getDb().select({ n: sql<number>`count(*)::int` }).from(workouts);
+  return row.n;
+}
+
+export async function getWorkout(id: number): Promise<WorkoutDetail | null> {
+  const rows = await getDb()
+    .select({ id: workouts.id, date: workouts.date, note: workouts.note })
+    .from(workouts)
+    .where(eq(workouts.id, id));
+  const [detail] = await attachSets(rows);
+  return detail ?? null;
+}
+
+/** Sets logged per day in [from, to]. */
+export async function activityByDay(from: string, to: string) {
+  return getDb()
+    .select({
+      date: workouts.date,
+      sets: sql<number>`count(${sets.id})::int`,
+      workouts: sql<number>`count(distinct ${workouts.id})::int`,
+    })
+    .from(workouts)
+    .leftJoin(sets, eq(sets.workoutId, workouts.id))
+    .where(and(gte(workouts.date, from), lte(workouts.date, to)))
+    .groupBy(workouts.date);
+}
+
+export type ExerciseSummary = Exercise & {
+  sessions: number;
+  totalSets: number;
+  best: number | null;
+  lastDate: string | null;
+};
+
+export async function listExercises(opts: { includeArchived?: boolean } = {}): Promise<ExerciseSummary[]> {
+  const stats = getDb()
+    .select({
+      exerciseId: sets.exerciseId,
+      sessions: sql<number>`count(distinct ${sets.workoutId})::int`.as("sessions"),
+      totalSets: sql<number>`count(*)::int`.as("total_sets"),
+      best: sql<number>`max(${sets.value})::int`.as("best"),
+      lastDate: sql<string>`max(${workouts.date})::text`.as("last_date"),
+    })
+    .from(sets)
+    .innerJoin(workouts, eq(workouts.id, sets.workoutId))
+    .groupBy(sets.exerciseId)
+    .as("stats");
+
+  const rows = await getDb()
+    .select({
+      exercise: exercises,
+      sessions: stats.sessions,
+      totalSets: stats.totalSets,
+      best: stats.best,
+      lastDate: stats.lastDate,
+    })
+    .from(exercises)
+    .leftJoin(stats, eq(stats.exerciseId, exercises.id))
+    .where(opts.includeArchived ? undefined : eq(exercises.archived, false))
+    .orderBy(sql`${stats.lastDate} desc nulls last`, asc(exercises.name));
+
+  return rows.map((r) => ({
+    ...r.exercise,
+    sessions: r.sessions ?? 0,
+    totalSets: r.totalSets ?? 0,
+    best: r.best ?? null,
+    lastDate: r.lastDate ?? null,
+  }));
+}
+
+export async function getExercise(id: number): Promise<Exercise | null> {
+  const [row] = await getDb().select().from(exercises).where(eq(exercises.id, id));
+  return row ?? null;
+}
+
+export type ExerciseSession = { workoutId: number; date: string; sets: number[]; best: number; total: number };
+
+/** Every session of one exercise, oldest first. */
+export async function exerciseHistory(exerciseId: number): Promise<ExerciseSession[]> {
+  const rows = await getDb()
+    .select({ workoutId: sets.workoutId, date: workouts.date, value: sets.value })
+    .from(sets)
+    .innerJoin(workouts, eq(workouts.id, sets.workoutId))
+    .where(eq(sets.exerciseId, exerciseId))
+    .orderBy(asc(workouts.date), asc(workouts.id), asc(sets.position));
+
+  const sessions: ExerciseSession[] = [];
+  for (const r of rows) {
+    let s = sessions[sessions.length - 1];
+    if (!s || s.workoutId !== r.workoutId) {
+      s = { workoutId: r.workoutId, date: r.date, sets: [], best: 0, total: 0 };
+      sessions.push(s);
+    }
+    s.sets.push(r.value);
+    s.best = Math.max(s.best, r.value);
+    s.total += r.value;
+  }
+  return sessions;
+}
+
+/** For each exercise, the sets from the most recent session (used to prefill the log form). */
+export async function lastSetsByExercise(): Promise<Record<number, { date: string; sets: number[] }>> {
+  const latest = getDb()
+    .selectDistinctOn([sets.exerciseId], { exerciseId: sets.exerciseId, workoutId: sets.workoutId })
+    .from(sets)
+    .innerJoin(workouts, eq(workouts.id, sets.workoutId))
+    .orderBy(sets.exerciseId, desc(workouts.date), desc(workouts.id))
+    .as("latest");
+
+  const rows = await getDb()
+    .select({ exerciseId: sets.exerciseId, value: sets.value, date: workouts.date })
+    .from(sets)
+    .innerJoin(latest, and(eq(latest.exerciseId, sets.exerciseId), eq(latest.workoutId, sets.workoutId)))
+    .innerJoin(workouts, eq(workouts.id, sets.workoutId))
+    .orderBy(asc(sets.position));
+
+  const out: Record<number, { date: string; sets: number[] }> = {};
+  for (const r of rows) {
+    out[r.exerciseId] ??= { date: r.date, sets: [] };
+    out[r.exerciseId].sets.push(r.value);
+  }
+  return out;
+}
+
+export async function listWeights(opts: { from?: string; to?: string } = {}) {
+  const conds = [];
+  if (opts.from) conds.push(gte(weights.date, opts.from));
+  if (opts.to) conds.push(lte(weights.date, opts.to));
+  return getDb()
+    .select({ date: weights.date, kg: weights.kg })
+    .from(weights)
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(asc(weights.date));
+}

@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* GitHub Primer-inspired tokens. Light by default, dark follows the OS. */
+:root {
+  --bg: #ffffff;
+  --bg-subtle: #f6f8fa;
+  --bg-inset: #eff2f5;
+  --border: #d1d9e0;
+  --border-muted: #d1d9e0b3;
+  --fg: #1f2328;
+  --fg-muted: #59636e;
+  --accent: #0969da;
+  --accent-subtle: #ddf4ff;
+  --success: #1f883d;
+  --success-hover: #1c8139;
+  --success-fg: #1a7f37;
+  --danger: #d1242f;
+  --danger-subtle: #ffebe9;
+  --focus: #0969da;
+  --grid-0: #eff2f5;
+  --grid-1: #aceebb;
+  --grid-2: #4ac26b;
+  --grid-3: #2da44e;
+  --grid-4: #116329;
+  --chart-line: #0969da;
+  --chart-dot: #8c959f;
+  --chart-grid: #e6eaef;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --bg-subtle: #151b23;
+    --bg-inset: #010409;
+    --border: #3d444d;
+    --border-muted: #3d444db3;
+    --fg: #f0f6fc;
+    --fg-muted: #9198a1;
+    --accent: #4493f8;
+    --accent-subtle: #388bfd1a;
+    --success: #238636;
+    --success-hover: #29903b;
+    --success-fg: #3fb950;
+    --danger: #f85149;
+    --danger-subtle: #f851491a;
+    --focus: #1f6feb;
+    --grid-0: #151b23;
+    --grid-1: #033a16;
+    --grid-2: #196c2e;
+    --grid-3: #2ea043;
+    --grid-4: #56d364;
+    --chart-line: #4493f8;
+    --chart-dot: #656c76;
+    --chart-grid: #262c36;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-inset: var(--bg-inset);
+  --color-border: var(--border);
+  --color-border-muted: var(--border-muted);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-success: var(--success);
+  --color-success-hover: var(--success-hover);
+  --color-success-fg: var(--success-fg);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-border bg-bg-subtle px-3 text-sm font-medium whitespace-nowrap text-fg transition-colors select-none hover:bg-bg-inset disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-success text-white hover:bg-success-hover;
+  }
+  .btn-danger {
+    @apply text-danger hover:border-danger hover:bg-danger hover:text-white;
+  }
+  .btn-invisible {
+    @apply border-transparent bg-transparent text-fg-muted hover:bg-bg-inset hover:text-fg;
+  }
+  .btn-sm {
+    @apply h-7 px-2 text-xs;
+  }
+  .input {
+    /* 16px on mobile prevents iOS zoom on focus. */
+    @apply h-8 w-full rounded-md border border-border bg-bg px-3 text-base text-fg placeholder:text-fg-muted focus:border-accent focus:outline-2 focus:-outline-offset-1 focus:outline-accent sm:text-sm;
+  }
+  .box {
+    @apply rounded-md border border-border bg-bg;
+  }
+  .box-header {
+    @apply flex items-center justify-between gap-2 border-b border-border bg-bg-subtle px-4 py-2.5 rounded-t-md;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+  .counter {
+    @apply inline-flex min-w-5 items-center justify-center rounded-full bg-bg-inset px-1.5 text-xs font-medium text-fg;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}

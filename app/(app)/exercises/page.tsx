@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Segmented } from "@/components/segmented";
 import { Page, TopBar } from "@/components/top-bar";
-import { Blankslate, Label, Skeleton } from "@/components/ui";
+import { Blankslate, Label } from "@/components/ui";
 import { relativeDay } from "@/lib/dates";
 import { formatValueWithUnit } from "@/lib/format";
 import { listExercises } from "@/lib/queries";
@@ -18,9 +17,7 @@ export default function ExercisesPage({ searchParams }: PageProps<"/exercises">)
       <>
         <TopBar title="Exercises" back={{ href: "/stats/workout", label: "Workouts" }} />
         <Page>
-          <Suspense fallback={<Skeleton className="h-80" />}>
-            <ExerciseTable searchParams={searchParams} />
-          </Suspense>
+          <ExerciseTable searchParams={searchParams} />
         </Page>
       </>
     </PageTransition>

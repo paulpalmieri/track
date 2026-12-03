@@ -30,6 +30,7 @@ export function TabBarLinks({ pathname }: { pathname: string | null }) {
               key={t.href}
               href={t.href}
               transitionTypes={["tab"]}
+              prefetch
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? "text-fg" : "text-fg-muted"}`}
             >

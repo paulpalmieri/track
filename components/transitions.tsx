@@ -12,12 +12,3 @@ export function PageTransition({ children }: { children: ReactNode }) {
     </ViewTransition>
   );
 }
-
-/** Content inside a Suspense boundary: fades up when it replaces its skeleton. */
-export function Reveal({ children }: { children: ReactNode }) {
-  return (
-    <ViewTransition enter={{ ...BY_TYPE, default: "reveal" }} exit={BY_TYPE} default="none">
-      <div>{children}</div>
-    </ViewTransition>
-  );
-}

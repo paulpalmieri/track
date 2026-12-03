@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ExerciseSettings } from "@/components/exercise-settings";
 import { Icon } from "@/components/icons";
 import { LineChart } from "@/components/line-chart";
 import { Segmented } from "@/components/segmented";
 import { Page, TopBar } from "@/components/top-bar";
-import { Blankslate, Label, Skeleton, Stat, StatRow } from "@/components/ui";
+import { Blankslate, Label, Stat, StatRow } from "@/components/ui";
 import { addDays, formatDay, relativeDay } from "@/lib/dates";
 import { formatDuration, formatSets, formatValueWithUnit } from "@/lib/format";
 import { exerciseHistory, getExercise } from "@/lib/queries";
@@ -24,9 +23,7 @@ const RANGES = [
 export default function ExercisePage({ params, searchParams }: PageProps<"/exercises/[id]">) {
   return (
     <PageTransition>
-      <Suspense fallback={<Skeleton className="m-4 h-[480px]" />}>
-        <ExerciseDetail params={params} searchParams={searchParams} />
-      </Suspense>
+      <ExerciseDetail params={params} searchParams={searchParams} />
     </PageTransition>
   );
 }

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { MiniBars } from "@/components/mini-bars";
 import { Page, Section, TopBar } from "@/components/top-bar";
-import { Skeleton } from "@/components/ui";
 import { addDays, startOfWeek } from "@/lib/dates";
 import { formatSigned } from "@/lib/format";
 import { activityByDay, countsByDay, getTodayTrackers, listMoods, listWaists, listWeights } from "@/lib/queries";
-import { getToday } from "@/lib/request";
+import { getNow, getToday } from "@/lib/request";
+import { RefreshIfStale } from "@/components/freshness";
 import { COUNTERS, isCounterKind, TRACKER_IDS, TRACKERS, type TrackerId } from "@/lib/trackers";
-import { PageTransition, Reveal } from "@/components/transitions";
+import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Stats" };
 
@@ -20,11 +20,7 @@ export default function StatsPage() {
       <>
         <TopBar title="Stats" />
         <Page>
-          <Suspense fallback={<Skeleton className="h-80" />}>
-            <Reveal>
-              <StatsList />
-            </Reveal>
-          </Suspense>
+          <StatsList />
         </Page>
       </>
     </PageTransition>
@@ -34,7 +30,7 @@ export default function StatsPage() {
 type Row = { id: TrackerId; line: ReactNode; bars?: number[]; tone?: "accent" | "orange" | "brown" | "green" };
 
 async function StatsList() {
-  const [today, shown] = await Promise.all([getToday(), getTodayTrackers()]);
+  const [today, shown, now] = await Promise.all([getToday(), getTodayTrackers(), getNow()]);
   const from = addDays(today, -29);
   const days14 = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
 
@@ -82,6 +78,7 @@ async function StatsList() {
   const others = rows.filter((r) => !shown.includes(r.id));
   return (
     <>
+      <RefreshIfStale renderedAt={now} />
       <List rows={visible} />
       {others.length > 0 && (
         <Section title="Not on Today">

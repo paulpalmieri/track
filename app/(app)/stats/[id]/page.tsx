@@ -1,7 +1,4 @@
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { Page, TopBar } from "@/components/top-bar";
-import { Skeleton } from "@/components/ui";
 import { isCounterKind, isTrackerId } from "@/lib/trackers";
 import { CounterStats } from "./counter-stats";
 import { MeasureStats } from "./measure-stats";
@@ -12,18 +9,7 @@ import { PageTransition } from "@/components/transitions";
 export default function TrackerStatsPage({ params, searchParams }: PageProps<"/stats/[id]">) {
   return (
     <PageTransition>
-      <Suspense
-        fallback={
-          <>
-            <TopBar title="" back={{ href: "/stats", label: "Stats" }} />
-            <Page>
-              <Skeleton className="h-[480px]" />
-            </Page>
-          </>
-        }
-      >
-        <TrackerStats params={params} searchParams={searchParams} />
-      </Suspense>
+      <TrackerStats params={params} searchParams={searchParams} />
     </PageTransition>
   );
 }

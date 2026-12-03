@@ -6,6 +6,7 @@ import { useActionState, useEffect, useOptimistic, useState, useTransition } fro
 import { logEvent, removeEvent, removeWaist, removeWeight, restoreEvent, saveWaist, saveWeight, undoEvent, type ActionState } from "@/app/actions";
 import { addDays, daysBetween, formatDay, formatElapsed, timeOf } from "@/lib/dates";
 import { COUNTERS, ENERGY_LABELS, isCounterKind, MOOD_LABELS, TRACKERS, type CounterKind, type LimitPeriod, type TrackerId } from "@/lib/trackers";
+import { RefreshIfStale } from "./freshness";
 import { Icon } from "./icons";
 import { MoodPicker } from "./mood-picker";
 import { Sheet } from "./sheet";
@@ -87,6 +88,7 @@ export function TodayView(p: TodayProps) {
 
   return (
     <>
+      <RefreshIfStale renderedAt={p.now} />
       <DayNav date={p.date} today={p.today} />
       <main className="space-y-6 px-4 pt-4 pb-8">
         {p.trackers.length === 0 ? (

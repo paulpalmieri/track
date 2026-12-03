@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { removeWorkout } from "@/app/actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Icon } from "@/components/icons";
 import { Page, TopBar } from "@/components/top-bar";
-import { Label, Skeleton } from "@/components/ui";
+import { Label } from "@/components/ui";
 import { formatDay, relativeDay } from "@/lib/dates";
 import { formatDuration, formatValue } from "@/lib/format";
 import { exerciseHistory, getWorkout } from "@/lib/queries";
@@ -15,18 +14,7 @@ import { PageTransition } from "@/components/transitions";
 export default function WorkoutPage({ params }: PageProps<"/workouts/[id]">) {
   return (
     <PageTransition>
-      <Suspense
-        fallback={
-          <>
-            <TopBar title="Workout" />
-            <Page>
-              <Skeleton className="h-96" />
-            </Page>
-          </>
-        }
-      >
-        <Workout params={params} />
-      </Suspense>
+      <Workout params={params} />
     </PageTransition>
   );
 }

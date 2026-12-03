@@ -158,7 +158,7 @@ input[type="number"] {
 
 /* ---- Motion ------------------------------------------------------------------------------- */
 /* Page navigations use React <ViewTransition> (components/transitions.tsx). Forward pushes the
-   new screen in from the right, back reverses it, tabs crossfade, loaded content fades up. */
+   new screen in from the right, back reverses it, tabs crossfade. */
 
 ::view-transition {
   pointer-events: none; /* taps during an animation reach the page */
@@ -199,11 +199,6 @@ input[type="number"] {
   animation:
     180ms ease-out 60ms both vt-fade,
     260ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-rise;
-}
-::view-transition-new(.reveal) {
-  animation:
-    200ms ease-out both vt-fade,
-    300ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-rise;
 }
 
 /* The tab bar is the fixed anchor: it never moves and stays above sliding content. */
@@ -301,4 +296,20 @@ dialog[open]::backdrop {
   ::backdrop {
     animation-duration: 0s !important;
   }
+}
+
+/* Navigation progress bar: grows quickly, then creeps until the page arrives. */
+@keyframes progress {
+  from {
+    width: 0%;
+  }
+  30% {
+    width: 55%;
+  }
+  to {
+    width: 90%;
+  }
+}
+.animate-progress {
+  animation: progress 2.5s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
 }

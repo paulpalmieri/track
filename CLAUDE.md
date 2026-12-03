@@ -106,7 +106,10 @@ Before a destructive call (DELETE, PUT), show the owner what will change and con
 ## Development conventions
 
 - Next.js 16 with Cache Components: read `node_modules/next/dist/docs/` before using unfamiliar APIs.
-  Pages render a static shell; anything reading the DB, cookies or params sits behind `<Suspense>`.
+  No loading skeletons: `app/(app)/layout.tsx` sets `export const instant = false`, so pages await their data and
+  render complete. Tabs are prefetched (`prefetch` on the tab bar, Partial Prefetching off) and `RefreshIfStale`
+  refreshes a prefetched page in the background. Page transitions: wrap pages in `<PageTransition>` and tag links
+  with `transitionTypes` (`nav-forward`, `nav-back`, `tab`).
   Use `getToday()` from `lib/request.ts` for "today" (it calls `io()`); the time zone is `TIME_ZONE` in `lib/dates.ts`.
 - Mobile first (used as a home-screen PWA): one `max-w-xl` column, `TopBar` per page, bottom `TabBar` (Today, Stats, Settings).
   Trackers are listed in `lib/trackers.ts`; which ones show on Today is a setting (`settings` table, key `today`).

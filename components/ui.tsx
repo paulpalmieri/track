@@ -28,10 +28,6 @@ export function StatRow({ children }: { children: ReactNode }) {
   );
 }
 
-export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-md bg-bg-inset ${className}`} />;
-}
-
 export function Label({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "accent" | "success" }) {
   const tones = {
     default: "border-border text-fg-muted",
@@ -42,15 +38,5 @@ export function Label({ children, tone = "default" }: { children: ReactNode; ton
     <span className={`inline-flex items-center rounded-full border px-2 text-xs leading-[18px] font-medium ${tones[tone]}`}>
       {children}
     </span>
-  );
-}
-
-export function FormSkeleton() {
-  return (
-    <div className="space-y-4">
-      <Skeleton className="h-14 w-44" />
-      <Skeleton className="h-10" />
-      <Skeleton className="h-16" />
-    </div>
   );
 }

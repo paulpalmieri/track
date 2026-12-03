@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { logout } from "@/app/actions";
 import { Icon } from "@/components/icons";
 import { LimitRow, TrackerToggle } from "@/components/settings-controls";
 import { Page, Section, TopBar } from "@/components/top-bar";
-import { Skeleton } from "@/components/ui";
 import { TIME_ZONE } from "@/lib/dates";
 import { getLimits, getTodayTrackers } from "@/lib/queries";
 import { COUNTER_KINDS, COUNTERS, TRACKER_IDS } from "@/lib/trackers";
-import { PageTransition, Reveal } from "@/components/transitions";
+import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -19,11 +17,7 @@ export default function SettingsPage() {
       <>
         <TopBar title="Settings" />
         <Page>
-          <Suspense fallback={<Skeleton className="h-[520px]" />}>
-            <Reveal>
-            <SettingsContent />
-          </Reveal>
-          </Suspense>
+          <SettingsContent />
 
           <Section title="Data">
             <ul className="box divide-y divide-border">

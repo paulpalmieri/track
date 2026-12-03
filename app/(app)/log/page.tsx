@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Page, TopBar } from "@/components/top-bar";
-import { FormSkeleton } from "@/components/ui";
 import { WorkoutForm } from "@/components/workout-form";
 import { DATE_RE } from "@/lib/dates";
 import { lastSetsByExercise, listExercises } from "@/lib/queries";
@@ -16,9 +14,7 @@ export default function LogPage({ searchParams }: PageProps<"/log">) {
       <>
         <TopBar title="Log workout" back={{ href: "/", label: "Today" }} />
         <Page>
-          <Suspense fallback={<FormSkeleton />}>
-            <LogForm searchParams={searchParams} />
-          </Suspense>
+          <LogForm searchParams={searchParams} />
         </Page>
       </>
     </PageTransition>

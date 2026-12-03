@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-import { Skeleton } from "@/components/ui";
 import { TodayView, type CounterInfo } from "@/components/today";
 import { addDays, DATE_RE, startOfWeek } from "@/lib/dates";
 import { formatSets } from "@/lib/format";
@@ -7,19 +5,9 @@ import { getCounterSummaries } from "@/lib/habits";
 import { activityByDay, getMood, getTodayTrackers, listEvents, listWaists, listWeights, listWorkouts } from "@/lib/queries";
 import { getNow, getToday } from "@/lib/request";
 import { COUNTER_KINDS, type CounterKind } from "@/lib/trackers";
-import { PageTransition, Reveal } from "@/components/transitions";
+import { PageTransition } from "@/components/transitions";
 
-export default function TodayPage({ searchParams }: PageProps<"/">) {
-  return (
-    <PageTransition>
-      <Suspense fallback={<TodaySkeleton />}>
-        <Today searchParams={searchParams} />
-      </Suspense>
-    </PageTransition>
-  );
-}
-
-async function Today({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const [sp, today, trackers] = await Promise.all([searchParams, getToday(), getTodayTrackers()]);
   const date = typeof sp.date === "string" && DATE_RE.test(sp.date) && sp.date <= today ? sp.date : today;
   const has = (id: string) => trackers.some((t) => t === id);
@@ -49,8 +37,9 @@ async function Today({ searchParams }: { searchParams: PageProps<"/">["searchPar
     last: rows.filter((r) => r.date < date).at(-1),
   });
 
+  // Keyed by day so moving between days slides like a page change.
   return (
-    <Reveal key={date}>
+    <PageTransition key={date}>
       <TodayView
         date={date}
         today={today}
@@ -67,19 +56,6 @@ async function Today({ searchParams }: { searchParams: PageProps<"/">["searchPar
         waist={measure(waists.map((w) => ({ date: w.date, value: w.cm })))}
         mood={mood}
       />
-    </Reveal>
-  );
-}
-
-function TodaySkeleton() {
-  return (
-    <>
-      <div className="h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-border" />
-      <div className="grid grid-cols-2 gap-3 p-4">
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-        <Skeleton className="col-span-2 h-24" />
-      </div>
-    </>
+    </PageTransition>
   );
 }

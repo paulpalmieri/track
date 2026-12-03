@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { Page, TopBar } from "@/components/top-bar";
-import { Blankslate, Skeleton } from "@/components/ui";
+import { Blankslate } from "@/components/ui";
 import { WorkoutRow } from "@/components/workout-summary";
 import { countWorkouts, listWorkouts } from "@/lib/queries";
 import { getToday } from "@/lib/request";
@@ -27,9 +26,7 @@ export default function WorkoutsPage({ searchParams }: PageProps<"/workouts">) {
           }
         />
         <Page>
-          <Suspense fallback={<Skeleton className="h-96" />}>
-            <WorkoutList searchParams={searchParams} />
-          </Suspense>
+          <WorkoutList searchParams={searchParams} />
         </Page>
       </>
     </PageTransition>

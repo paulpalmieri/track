@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Page, TopBar } from "@/components/top-bar";
-import { FormSkeleton } from "@/components/ui";
 import { WorkoutForm } from "@/components/workout-form";
 import { getWorkout, lastSetsByExercise, listExercises } from "@/lib/queries";
 import { getToday } from "@/lib/request";
@@ -10,19 +8,14 @@ import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Edit workout" };
 
-export default function EditWorkoutPage({ params }: PageProps<"/workouts/[id]/edit">) {
+export default async function EditWorkoutPage({ params }: PageProps<"/workouts/[id]/edit">) {
+  const { id } = await params;
   return (
     <PageTransition>
       <>
-        <Suspense fallback={<TopBar title="Edit workout" />}>
-          {params.then(({ id }) => (
-            <TopBar title="Edit workout" back={{ href: `/workouts/${id}`, label: "Workout" }} />
-          ))}
-        </Suspense>
+        <TopBar title="Edit workout" back={{ href: `/workouts/${id}`, label: "Workout" }} />
         <Page>
-          <Suspense fallback={<FormSkeleton />}>
-            <EditForm params={params} />
-          </Suspense>
+          <EditForm params={params} />
         </Page>
       </>
     </PageTransition>

@@ -24,7 +24,7 @@ export function TopBar({ title, back, action }: { title: ReactNode; back?: { hre
 
 /** Standard page body below a TopBar. */
 export function Page({ children }: { children: ReactNode }) {
-  return <main className="space-y-6 px-4 pt-4 pb-8">{children}</main>;
+  return <main className="animate-content space-y-6 px-4 pt-4 pb-8">{children}</main>;
 }
 
 /** Small uppercase section heading with an optional right-side link. */

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
  * Tabs are prefetched so switching is instant. If what's shown was rendered a while ago
  * (prefetched, or kept from an earlier visit), refresh it once in the background.
  */
-export function RefreshIfStale({ renderedAt, maxAgeMs = 15_000 }: { renderedAt: number; maxAgeMs?: number }) {
+export function RefreshIfStale({ renderedAt, maxAgeMs = 5_000 }: { renderedAt: number; maxAgeMs?: number }) {
   const router = useRouter();
   const [initial] = useState(renderedAt); // checked once per mount, so clock skew can't loop
   useEffect(() => {

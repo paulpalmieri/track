@@ -90,7 +90,7 @@ export function TodayView(p: TodayProps) {
     <>
       <RefreshIfStale renderedAt={p.now} />
       <DayNav date={p.date} today={p.today} />
-      <main className="space-y-6 px-4 pt-4 pb-8">
+      <main className="animate-content space-y-6 px-4 pt-4 pb-8">
         {p.trackers.length === 0 ? (
           <p className="box px-4 py-8 text-center text-sm text-fg-muted">
             Nothing to track yet.{" "}

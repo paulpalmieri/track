@@ -8,17 +8,21 @@ Single-user fitness tracker (see README.md). The owner sometimes asks Claude Cod
 
 ## Talking to the API
 
-- Base URL: the production deployment, `$TRACK_URL` (ask the owner if it's unknown).
-- Auth: `Authorization: Bearer $TRACK_API_TOKEN` (the server's `API_TOKEN` env var). In a Claude Code cloud
-  session the token can be stored as a network credential for the host instead, so the proxy injects it.
-  Never print or commit the token.
+- Base URL (`$TRACK_URL` below): `https://track-eight-flax.vercel.app`. Use it for API calls even once the
+  custom domain `tracker.paulpalmieri.com` is live, since that's the host the cloud credential is saved for.
+  Check it's up with `GET /api/health` (public).
+- Auth: `Authorization: Bearer <API_TOKEN>`. In Claude Code cloud sessions (environment "track") the token is a
+  network secret for that host, so the proxy injects the header: send requests **without** an Authorization
+  header. Elsewhere, use `$TRACK_API_TOKEN` if it is set. Never print, log or commit the token.
+  If calls return 401, the secret is missing: ask the owner to add it rather than asking for the token in chat.
 - Dates are the owner's **local calendar day**, `YYYY-MM-DD`. Resolve "today"/"yesterday" yourself
   and state the date you used in your reply.
 - Start with `GET /api/v1/summary` to see existing exercise names and recent entries, so you reuse
   names instead of creating near-duplicates ("Pushups" vs "Push-ups").
 
 ```bash
-curl -s "$TRACK_URL/api/v1/summary" -H "Authorization: Bearer $TRACK_API_TOKEN"
+TRACK_URL=https://track-eight-flax.vercel.app
+curl -s "$TRACK_URL/api/v1/summary"
 ```
 
 ### Log a workout
@@ -28,8 +32,7 @@ creating: `"reps"` (default) or `"time"`. Set values: reps as integers; time as 
 `"m:ss"` / `"90s"` / `"2m"`.
 
 ```bash
-curl -s -X POST "$TRACK_URL/api/v1/workouts" \
-  -H "Authorization: Bearer $TRACK_API_TOKEN" -H "Content-Type: application/json" \
+curl -s -X POST "$TRACK_URL/api/v1/workouts" -H "Content-Type: application/json" \
   -d '{"date":"2026-12-02","note":"optional","exercises":[
         {"name":"Push-ups","sets":[20,20,18]},
         {"name":"Plank","kind":"time","sets":["1:30",60]}]}'
@@ -40,8 +43,7 @@ Bulk import: `{"workouts":[{...},{...}]}` in the same endpoint.
 ### Log body weight (kg, upsert per date)
 
 ```bash
-curl -s -X POST "$TRACK_URL/api/v1/weight" \
-  -H "Authorization: Bearer $TRACK_API_TOKEN" -H "Content-Type: application/json" \
+curl -s -X POST "$TRACK_URL/api/v1/weight" -H "Content-Type: application/json" \
   -d '{"date":"2026-12-03","kg":77.4}'
 ```
 

@@ -4,7 +4,7 @@ import { COUNTER_KINDS, LIMIT_PERIODS } from "./trackers";
 import { DATE_RE } from "./dates";
 import { parseSetValue } from "./format";
 
-const day = z
+export const daySchema = z
   .string()
   .regex(DATE_RE, "Expected a date as YYYY-MM-DD")
   .refine((d) => {
@@ -33,7 +33,7 @@ export const workoutExerciseSchema = z
   .refine((e) => e.id !== undefined || e.name !== undefined, "Exercise needs an id or a name");
 
 export const workoutSchema = z.object({
-  date: day,
+  date: daySchema,
   note: z
     .string()
     .trim()
@@ -47,7 +47,7 @@ export type WorkoutInput = z.infer<typeof workoutSchema>;
 export type WorkoutExerciseInput = z.infer<typeof workoutExerciseSchema>;
 
 export const weightSchema = z.object({
-  date: day,
+  date: daySchema,
   kg: z.coerce.number().positive().max(400),
 });
 export type WeightInput = z.infer<typeof weightSchema>;
@@ -77,7 +77,7 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Expected a time as H
 export const eventSchema = z
   .object({
     kind: z.enum(COUNTER_KINDS),
-    date: day.optional(),
+    date: daySchema.optional(),
     time: time.optional(),
     at: z.iso.datetime({ offset: true }).optional(),
     count: z.number().int().min(1).max(100).default(1),
@@ -96,7 +96,7 @@ export const limitSchema = z.object({
 const rating = z.number().int().min(1).max(5);
 export const moodSchema = z
   .object({
-    date: day,
+    date: daySchema,
     mood: rating.nullish(),
     energy: rating.nullish(),
     note: z
@@ -110,6 +110,6 @@ export const moodSchema = z
 export type MoodInput = z.infer<typeof moodSchema>;
 
 export const waistSchema = z.object({
-  date: day,
+  date: daySchema,
   cm: z.coerce.number().positive().max(300),
 });

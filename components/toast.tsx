@@ -21,17 +21,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
         {toast && (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center gap-3 rounded-md bg-[#25292e] py-2 pr-2 pl-4 text-sm text-white shadow-xl"
+            className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-lg bg-[#25292e] py-1.5 pr-1.5 pl-4 text-sm text-white shadow-xl"
           >
             <span>{toast.message}</span>
             {toast.action && (
               <button
                 type="button"
-                className="rounded-md px-2 py-1 font-semibold text-[#4493f8] hover:bg-white/10"
+                className="rounded-md px-3 py-2 font-semibold text-[#4493f8] hover:bg-white/10"
                 onClick={() => {
                   toast.action!.onClick();
                   setToast(null);

@@ -4,9 +4,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh, revalidatePath } from "next/cache";
 import { checkPassword, expectedSessionToken, isAuthConfigured, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/auth";
-import { getTimeZone, getToday, requireSession } from "@/lib/request";
+import { getToday, requireSession } from "@/lib/request";
 import { timeOf } from "@/lib/dates";
-import { isCounterKind, LIMIT_PERIODS, type CounterKind, type LimitPeriod } from "@/lib/trackers";
+import { isCounterKind, isTrackerId, LIMIT_PERIODS, TRACKER_IDS, type CounterKind, type LimitPeriod, type TrackerId } from "@/lib/trackers";
+import { getTodayTrackers } from "@/lib/queries";
 import {
   addEvents,
   ConflictError,
@@ -14,7 +15,7 @@ import {
   deleteEvent,
   deleteMood,
   deleteWaist,
-  resolveEventTime,
+  setTodayTrackers,
   setLimit,
   upsertMood,
   upsertWaist,
@@ -26,7 +27,7 @@ import {
   updateWorkout,
   upsertWeight,
 } from "@/lib/mutations";
-import { eventSchema, exerciseUpdateSchema, formatZodError, moodSchema, waistSchema, weightSchema, workoutSchema } from "@/lib/validation";
+import { daySchema, exerciseUpdateSchema, formatZodError, moodSchema, waistSchema, weightSchema, workoutSchema } from "@/lib/validation";
 
 export type ActionState = { error?: string; ok?: boolean } | null;
 
@@ -84,14 +85,20 @@ export async function saveWorkout(_prev: ActionState, formData: FormData): Promi
     return { error: errorMessage(err) };
   }
   revalidatePath("/", "layout");
-  redirect(idField ? `/workouts/${id}` : `/?saved=${id}`);
+  redirect(idField ? `/workouts/${id}` : dayHref(parsed.data.date, await getToday()));
 }
 
 export async function removeWorkout(formData: FormData): Promise<void> {
   await requireSession();
   await deleteWorkout(Number(formData.get("id")));
   revalidatePath("/", "layout");
-  redirect("/workouts");
+  const date = daySchema.safeParse(formData.get("date"));
+  redirect(date.success ? dayHref(date.data, await getToday()) : "/");
+}
+
+/** Today screen URL for a given day. */
+function dayHref(date: string, today: string): string {
+  return date === today ? "/" : `/?date=${date}`;
 }
 
 export async function saveWeight(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -138,17 +145,19 @@ export async function removeExercise(formData: FormData): Promise<void> {
 
 // ---- Counters ------------------------------------------------------------------------------
 
-export type LogResult = { id: number; time: string } | { error: string };
+export type LogResult = { id: number; time: string | null } | { error: string };
 
-/** One-tap log: one event, now. */
-export async function logEvent(kind: CounterKind): Promise<LogResult> {
+/** One tap = one event. Today it gets the current time; on a past day it has no time. */
+export async function logEvent(kind: CounterKind, date?: string): Promise<LogResult> {
   await requireSession();
   if (!isCounterKind(kind)) return { error: "Unknown tracker" };
-  const [tz, today] = await Promise.all([getTimeZone(), getToday()]);
-  const at = new Date();
-  const [id] = await addEvents({ kind, date: today, at, count: 1 });
+  const today = await getToday();
+  const day = daySchema.safeParse(date ?? today);
+  if (!day.success || day.data > today) return { error: "Invalid date" };
+  const at = day.data === today ? new Date() : null;
+  const [id] = await addEvents({ kind, date: day.data, at, count: 1 });
   revalidatePath("/", "layout");
-  return { id, time: timeOf(at, tz) };
+  return { id, time: at ? timeOf(at) : null };
 }
 
 export async function undoEvent(id: number): Promise<void> {
@@ -157,25 +166,33 @@ export async function undoEvent(id: number): Promise<void> {
   revalidatePath("/", "layout");
 }
 
-/** Backfill form: date, optional time, count. */
-export async function addPastEvents(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export type DeletedEvent = { kind: CounterKind; date: string; at: string | null };
+
+/** Deletes one event and returns it so the UI can offer Undo. */
+export async function removeEvent(id: number): Promise<DeletedEvent | null> {
   await requireSession();
-  const parsed = eventSchema.safeParse({
-    kind: formData.get("kind"),
-    date: formData.get("date") || undefined,
-    time: formData.get("time") || undefined,
-    count: Number(formData.get("count") || 1),
-  });
-  if (!parsed.success) return { error: formatZodError(parsed.error) };
-  const { date, at } = resolveEventTime(parsed.data, await getTimeZone());
-  await addEvents({ kind: parsed.data.kind, date, at, count: parsed.data.count });
+  const e = await deleteEvent(id);
   revalidatePath("/", "layout");
-  return { ok: true };
+  return e && { kind: e.kind, date: e.date, at: e.at?.toISOString() ?? null };
 }
 
-export async function removeEvent(formData: FormData): Promise<void> {
+export async function restoreEvent(e: DeletedEvent): Promise<void> {
   await requireSession();
-  await deleteEvent(Number(formData.get("id")));
+  const date = daySchema.safeParse(e.date);
+  if (!isCounterKind(e.kind) || !date.success) return;
+  const at = e.at ? new Date(e.at) : null;
+  await addEvents({ kind: e.kind, date: date.data, at: at && !isNaN(at.getTime()) ? at : null, count: 1 });
+  revalidatePath("/", "layout");
+}
+
+/** Show or hide a tracker on Today. Order always follows TRACKER_IDS. */
+export async function setTrackerVisible(id: TrackerId, visible: boolean): Promise<void> {
+  await requireSession();
+  if (!isTrackerId(id)) return;
+  const current = new Set(await getTodayTrackers());
+  if (visible) current.add(id);
+  else current.delete(id);
+  await setTodayTrackers(TRACKER_IDS.filter((t) => current.has(t)));
   revalidatePath("/", "layout");
 }
 

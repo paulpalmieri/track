@@ -20,12 +20,18 @@ const PATHS = {
   pint: "M4 2.5h8l-1 11H5z M4.3 5.5h7.4",
   coffee: "M2.5 6.5h8.5v3.5a3 3 0 0 1-3 3h-2.5a3 3 0 0 1-3-3z M11 7.5h1a1.75 1.75 0 0 1 0 3.5h-1 M5.5 2.5v2 M8 2.5v2",
   smile: "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z M5.5 9.5s1 1.5 2.5 1.5 2.5-1.5 2.5-1.5 M6 6.5h.01 M10 6.5h.01",
+  dumbbell: "M1.5 6.5v3 M3.5 4.5v7 M12.5 4.5v7 M14.5 6.5v3 M3.5 8h9",
+  scale: "M3 2.5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z M5.5 6.5a2.5 2.5 0 0 1 5 0 M8 6.5l1.2-1.6",
+  chevronLeft: "M10 3.5L5.5 8l4.5 4.5",
+  sliders: "M2 4.5h7 M12 4.5h2 M2 11.5h2 M7 11.5h7 M10.5 3v3 M5.5 10v3",
+  today: "M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3 M6.5 10h3",
   ruler: "M2 10.5l8.5-8.5 3.5 3.5L5.5 14z M5 7.5l1.5 1.5 M7 5.5l1.5 1.5 M9 3.5l1.5 1.5",
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, className = "size-4" }: { name: IconName; className?: string }) {
+/** 16px by default; pass a `size-*` class to change it. */
+export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   return (
     <svg
       viewBox="0 0 16 16"
@@ -34,7 +40,7 @@ export function Icon({ name, className = "size-4" }: { name: IconName; className
       strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 ${/(^|\s)size-/.test(className) ? "" : "size-4 "}${className}`}
       aria-hidden="true"
     >
       <path d={PATHS[name]} />

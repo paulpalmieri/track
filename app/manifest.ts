@@ -17,7 +17,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Log workout", url: "/log" },
-      { name: "Habits", url: "/habits" },
+      { name: "Stats", url: "/stats" },
     ],
   };
 }

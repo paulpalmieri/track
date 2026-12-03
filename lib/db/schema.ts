@@ -7,6 +7,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -109,6 +110,13 @@ export const waists = pgTable("waists", {
   date: date("date", { mode: "string" }).primaryKey(),
   cm: doublePrecision("cm").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Small key/value app settings (e.g. which trackers appear on Today). */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Exercise = typeof exercises.$inferSelect;

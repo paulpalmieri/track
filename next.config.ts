@@ -5,7 +5,14 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return [{ source: "/weight", destination: "/body", permanent: true }];
+    // Old routes from before the mobile redesign.
+    return [
+      { source: "/weight", destination: "/stats/weight", permanent: false },
+      { source: "/body", destination: "/stats/weight", permanent: false },
+      { source: "/mood", destination: "/stats/mood", permanent: false },
+      { source: "/habits", destination: "/stats", permanent: false },
+      { source: "/habits/:kind", destination: "/stats/:kind", permanent: false },
+    ];
   },
   turbopack: {
     rules: {

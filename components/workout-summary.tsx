@@ -10,20 +10,18 @@ export function WorkoutRow({ workout, today }: { workout: WorkoutDetail; today: 
     <li className="border-b border-border last:border-b-0">
       <Link href={`/workouts/${workout.id}`} className="group flex items-start gap-3 px-4 py-3 hover:bg-bg-subtle">
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="font-semibold group-hover:text-accent">{relativeDay(workout.date, today)}</span>
             <span className="text-xs text-fg-muted tnum">
               {workout.exercises.length} exercise{workout.exercises.length === 1 ? "" : "s"} · {totalSets} set
               {totalSets === 1 ? "" : "s"}
             </span>
           </div>
-          <p className="mt-0.5 text-sm text-fg-muted">
+          <p className="mt-0.5 line-clamp-2 text-sm text-fg-muted">
             {workout.exercises.map((e, i) => (
               <span key={i}>
-                {i > 0 && <span className="mx-1.5">·</span>}
-                <span className="whitespace-nowrap">
-                  <span className="text-fg">{e.name}</span> <span className="tnum">{formatSets(e.sets, e.kind)}</span>
-                </span>
+                {i > 0 && " · "}
+                <span className="text-fg">{e.name}</span> <span className="tnum">{formatSets(e.sets, e.kind)}</span>
               </span>
             ))}
           </p>

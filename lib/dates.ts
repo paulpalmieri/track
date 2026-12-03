@@ -3,17 +3,10 @@
 
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function isValidTimeZone(tz: string | undefined | null): tz is string {
-  if (!tz) return false;
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-}
+/** Single-user app: every local day and time is in Paris. */
+export const TIME_ZONE = "Europe/Paris";
 
-export function todayIn(timeZone: string): string {
+export function todayIn(timeZone: string = TIME_ZONE): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -87,7 +80,7 @@ function tzOffsetMs(utcMs: number, timeZone: string): number {
 }
 
 /** Local wall-clock time ("YYYY-MM-DD" + "HH:MM") in `timeZone` -> UTC Date. */
-export function zonedToUtc(day: string, time: string, timeZone: string): Date {
+export function zonedToUtc(day: string, time: string, timeZone: string = TIME_ZONE): Date {
   const [y, m, d] = day.split("-").map(Number);
   const [hh, mm] = time.split(":").map(Number);
   const guess = Date.UTC(y, m - 1, d, hh, mm);
@@ -97,23 +90,24 @@ export function zonedToUtc(day: string, time: string, timeZone: string): Date {
 }
 
 /** Local calendar day of an instant. */
-export function dayOf(at: Date, timeZone: string): string {
+export function dayOf(at: Date, timeZone: string = TIME_ZONE): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }
 
 /** "14:32" in `timeZone`. */
-export function timeOf(at: Date, timeZone: string): string {
+export function timeOf(at: Date, timeZone: string = TIME_ZONE): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
 }
 
 /** Local hour 0–23 of an instant. */
-export function hourOf(at: Date, timeZone: string): number {
+export function hourOf(at: Date, timeZone: string = TIME_ZONE): number {
   return Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(at));
 }
 
 /** "2h 15m", "3d 4h", "12m" */
 export function formatElapsed(ms: number): string {
   const min = Math.max(0, Math.floor(ms / 60000));
+  if (min < 1) return "<1m";
   if (min < 60) return `${min}m`;
   const h = Math.floor(min / 60);
   if (h < 24) return `${h}h ${min % 60}m`;

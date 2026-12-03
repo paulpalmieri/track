@@ -7,15 +7,17 @@ GitHub-style UI: activity grid, progression charts, no fluff.
 
 ## Features
 
-- **Log workout** (`/log`): pick or create exercises; sets are prefilled from your last session; Enter adds a set. Drafts survive a page reload.
-- **Overview** (`/`): weekly stats, 53-week activity grid (shade = sets per day), recent workouts, 90-day weight trend.
-- **Exercises** (`/exercises/[id]`): personal best, best-set / total-volume chart, full history with PR markers.
-- **Quick log**: one tap on **Cigarette** in the header (every page) or on the Overview cards logs one with the current time; an Undo toast follows.
-- **Habits** (`/habits`, `/habits/[kind]`): cigarettes, pints and coffee with optional daily/weekly limits, per-day bars, time-of-day chart, year grid, backfill of past entries.
-- **Body** (`/body`): weight and waist, one entry per day each, 7-day moving average, range filters.
-- **Mood** (`/mood`): daily 1–5 mood and energy check-in (also on the Overview), trends and history.
-- **Installable (PWA)**: web manifest + icons. iOS: Safari → Share → Add to Home Screen. Android/desktop Chrome: Install app.
+Mobile first, meant to be installed on the home screen (iOS: Safari → Share → Add to Home Screen; Android: Install app).
+
+- **Today** (`/`): one tile per tracker. Tap Cigarettes / Coffee / Pints to count one (Undo in the toast); Workout opens the
+  workout form; Weight, Waist and Mood open a small sheet. Below, every entry of the day with a delete button.
+  Go back through days with the arrows, or tap the date to pick one.
+- **Stats** (`/stats`): one row per tracker with a 14-day sparkline, then a detail page each: per-day/week bars and
+  time of day for counters, activity grid, recent workouts and exercises, weight/waist trends, mood history.
+- **Settings** (`/settings`): choose which trackers appear on Today (default: cigarettes, coffee, workout), optional limits.
 - **JSON API** (`/api/v1`): bearer-token API so data can also be added from scripts or Claude Code (see `CLAUDE.md`).
+
+All dates and times are in Europe/Paris (`TIME_ZONE` in `lib/dates.ts`).
 
 ## Deploy on Vercel
 
@@ -24,7 +26,6 @@ GitHub-style UI: activity grid, progression charts, no fluff.
 3. **Settings → Environment Variables**, add:
    - `APP_PASSWORD`: password for the web UI.
    - `API_TOKEN`: long random string for the API (`openssl rand -hex 32`).
-   - `APP_TIMEZONE` (recommended): e.g. `Europe/Paris`. The UI uses your browser's timezone; the API uses this one to resolve times like `"time":"22:30"`.
 4. Deploy. Migrations in `drizzle/` run automatically before `next build`.
 
 ## Local development
@@ -45,11 +46,11 @@ Edit `lib/db/schema.ts`, then `npm run db:generate` and commit the new SQL file 
 ## Project layout
 
 ```
-app/(app)/        pages behind the login (overview, log, workouts, exercises, habits, body, mood)
+app/(app)/        pages behind the login (today, stats, settings, log, workouts, exercises)
 app/api/v1/       JSON API (bearer token)
 app/actions.ts    server actions used by the UI
 components/       UI (activity grid, line chart, workout form, …)
-lib/trackers.ts   counter kinds (cigarette, pint, coffee) and labels
+lib/trackers.ts   tracker registry (cigarette, coffee, workout, pint, weight, waist, mood)
 lib/db/           Drizzle schema + client (Neon HTTP driver in prod, postgres.js locally)
 lib/queries.ts    reads · lib/mutations.ts writes · lib/validation.ts zod schemas
 proxy.ts          redirects to /login without a valid session cookie

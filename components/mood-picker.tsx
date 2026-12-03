@@ -60,7 +60,7 @@ function Scale({ label, labels, value, onPick }: { label: string; labels: readon
               aria-checked={active}
               title={`${v} · ${l}`}
               onClick={() => onPick(v)}
-              className={`flex-1 rounded-[5px] px-1 py-1 text-xs font-medium ${
+              className={`h-9 flex-1 rounded-[5px] px-1 text-sm font-medium ${
                 active ? "bg-accent text-white" : "text-fg-muted hover:bg-bg-inset hover:text-fg"
               }`}
             >

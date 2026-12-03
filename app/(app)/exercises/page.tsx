@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Segmented } from "@/components/segmented";
-import { Blankslate, Label, PageHeader, Skeleton } from "@/components/ui";
+import { Page, TopBar } from "@/components/top-bar";
+import { Blankslate, Label, Skeleton } from "@/components/ui";
 import { relativeDay } from "@/lib/dates";
 import { formatValueWithUnit } from "@/lib/format";
 import { listExercises } from "@/lib/queries";
@@ -13,10 +14,12 @@ export const metadata: Metadata = { title: "Exercises" };
 export default function ExercisesPage({ searchParams }: PageProps<"/exercises">) {
   return (
     <>
-      <PageHeader title="Exercises" description="Exercises are created when you first log them." />
-      <Suspense fallback={<Skeleton className="h-80" />}>
-        <ExerciseTable searchParams={searchParams} />
-      </Suspense>
+      <TopBar title="Exercises" back={{ href: "/stats/workout", label: "Workouts" }} />
+      <Page>
+        <Suspense fallback={<Skeleton className="h-80" />}>
+          <ExerciseTable searchParams={searchParams} />
+        </Suspense>
+      </Page>
     </>
   );
 }
@@ -49,8 +52,7 @@ async function ExerciseTable({ searchParams }: { searchParams: PageProps<"/exerc
               <tr className="border-b border-border bg-bg-subtle text-left text-xs text-fg-muted">
                 <th className="px-4 py-2 font-semibold">Exercise</th>
                 <th className="px-4 py-2 text-right font-semibold">Best set</th>
-                <th className="hidden px-4 py-2 text-right font-semibold sm:table-cell">Sessions</th>
-                <th className="px-4 py-2 text-right font-semibold">Last done</th>
+                                <th className="px-4 py-2 text-right font-semibold">Last done</th>
               </tr>
             </thead>
             <tbody>
@@ -63,8 +65,7 @@ async function ExerciseTable({ searchParams }: { searchParams: PageProps<"/exerc
                     <Label>{e.kind === "time" ? "time" : "reps"}</Label>
                   </td>
                   <td className="px-4 py-2.5 text-right tnum">{e.best !== null ? formatValueWithUnit(e.best, e.kind) : "—"}</td>
-                  <td className="hidden px-4 py-2.5 text-right text-fg-muted tnum sm:table-cell">{e.sessions}</td>
-                  <td className="px-4 py-2.5 text-right text-fg-muted whitespace-nowrap">{e.lastDate ? relativeDay(e.lastDate, today) : "never"}</td>
+                                    <td className="px-4 py-2.5 text-right text-fg-muted whitespace-nowrap">{e.lastDate ? relativeDay(e.lastDate, today) : "never"}</td>
                 </tr>
               ))}
             </tbody>

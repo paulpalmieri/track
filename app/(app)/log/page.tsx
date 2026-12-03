@@ -1,26 +1,36 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FormSkeleton, PageHeader } from "@/components/ui";
+import { Page, TopBar } from "@/components/top-bar";
+import { FormSkeleton } from "@/components/ui";
 import { WorkoutForm } from "@/components/workout-form";
+import { DATE_RE } from "@/lib/dates";
 import { lastSetsByExercise, listExercises } from "@/lib/queries";
 import { getToday } from "@/lib/request";
 
 export const metadata: Metadata = { title: "Log workout" };
 
-export default function LogPage() {
+export default function LogPage({ searchParams }: PageProps<"/log">) {
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader title="Log workout" description="Add exercises, then fill in each set. Sets are prefilled from last time." />
-      <Suspense fallback={<FormSkeleton />}>
-        <LogForm />
-      </Suspense>
-    </div>
+    <>
+      <TopBar title="Log workout" back={{ href: "/", label: "Today" }} />
+      <Page>
+        <Suspense fallback={<FormSkeleton />}>
+          <LogForm searchParams={searchParams} />
+        </Suspense>
+      </Page>
+    </>
   );
 }
 
-async function LogForm() {
-  const [today, exercises, lastSets] = await Promise.all([getToday(), listExercises(), lastSetsByExercise()]);
+async function LogForm({ searchParams }: { searchParams: PageProps<"/log">["searchParams"] }) {
+  const [sp, today, exercises, lastSets] = await Promise.all([searchParams, getToday(), listExercises(), lastSetsByExercise()]);
+  const date = typeof sp.date === "string" && DATE_RE.test(sp.date) && sp.date <= today ? sp.date : today;
   return (
-    <WorkoutForm today={today} exercises={exercises.map(({ id, name, kind }) => ({ id, name, kind }))} lastSets={lastSets} />
+    <WorkoutForm
+      today={today}
+      defaultDate={date}
+      exercises={exercises.map(({ id, name, kind }) => ({ id, name, kind }))}
+      lastSets={lastSets}
+    />
   );
 }

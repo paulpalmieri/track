@@ -20,15 +20,18 @@ export function WorkoutForm({
   exercises,
   lastSets,
   today,
+  defaultDate,
   initial,
 }: {
   exercises: ExerciseOption[];
   lastSets: Record<number, { date: string; sets: number[] }>;
   today: string;
+  /** Date preselected for a new workout (e.g. logging for yesterday). */
+  defaultDate?: string;
   initial?: Initial;
 }) {
   const isEdit = Boolean(initial);
-  const [date, setDate] = useState(initial?.date ?? today);
+  const [date, setDate] = useState(initial?.date ?? defaultDate ?? today);
   const [note, setNote] = useState(initial?.note ?? "");
   const [blocks, setBlocks] = useState<Block[]>(() => initial?.blocks.map((b) => ({ ...b, key: newKey() })) ?? []);
   const [restored, setRestored] = useState(false);

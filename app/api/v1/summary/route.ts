@@ -1,12 +1,11 @@
-import { api, apiTimeZone, json } from "@/lib/api";
-import { addDays, todayIn } from "@/lib/dates";
+import { api, json } from "@/lib/api";
+import { addDays, TIME_ZONE, todayIn } from "@/lib/dates";
 import { getCounterSummaries } from "@/lib/habits";
 import { listExercises, listMoods, listWaists, listWeights, listWorkouts } from "@/lib/queries";
 
 /** GET /api/v1/summary: quick context for every tracker. */
 export const GET = api(async () => {
-  const tz = apiTimeZone();
-  const today = todayIn(tz);
+  const today = todayIn();
   const [exercises, workouts, weights, waists, moods, counters] = await Promise.all([
     listExercises(),
     listWorkouts({ limit: 10 }),
@@ -17,7 +16,7 @@ export const GET = api(async () => {
   ]);
   return json({
     today,
-    timeZone: tz,
+    timeZone: TIME_ZONE,
     exercises,
     recentWorkouts: workouts,
     recentWeights: weights.slice(-14),

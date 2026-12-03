@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
-import { Blankslate, PageHeader, Skeleton } from "@/components/ui";
+import { Page, TopBar } from "@/components/top-bar";
+import { Blankslate, Skeleton } from "@/components/ui";
 import { WorkoutRow } from "@/components/workout-summary";
 import { countWorkouts, listWorkouts } from "@/lib/queries";
 import { getToday } from "@/lib/request";
@@ -14,17 +15,20 @@ const PAGE_SIZE = 30;
 export default function WorkoutsPage({ searchParams }: PageProps<"/workouts">) {
   return (
     <>
-      <PageHeader
-        title="Workouts"
-        actions={
-          <Link href="/log" className="btn btn-primary">
-            <Icon name="plus" /> Log workout
+      <TopBar
+        title="All workouts"
+        back={{ href: "/stats/workout", label: "Workouts" }}
+        action={
+          <Link href="/log" className="btn btn-invisible size-10 px-0 text-accent" aria-label="Log workout">
+            <Icon name="plus" className="size-5" />
           </Link>
         }
       />
-      <Suspense fallback={<Skeleton className="h-96" />}>
-        <WorkoutList searchParams={searchParams} />
-      </Suspense>
+      <Page>
+        <Suspense fallback={<Skeleton className="h-96" />}>
+          <WorkoutList searchParams={searchParams} />
+        </Suspense>
+      </Page>
     </>
   );
 }
@@ -58,7 +62,7 @@ async function WorkoutList({ searchParams }: { searchParams: PageProps<"/workout
     <div className="space-y-6">
       {[...groups].map(([month, ws]) => (
         <section key={month}>
-          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+          <h2 className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold tracking-wide text-fg-muted uppercase">
             {new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
             <span className="counter">{ws.length}</span>
           </h2>

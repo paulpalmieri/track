@@ -2,8 +2,8 @@ import "server-only";
 import { connection } from "next/server";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "./db";
-import { events, exercises, limits, moods, sets, waists, weights, workouts, type Exercise, type ExerciseKind } from "./db/schema";
-import { COUNTER_KINDS, type CounterKind, type LimitPeriod } from "./trackers";
+import { events, exercises, limits, moods, sets, settings, waists, weights, workouts, type Exercise, type ExerciseKind } from "./db/schema";
+import { COUNTER_KINDS, DEFAULT_TODAY_TRACKERS, isTrackerId, type CounterKind, type LimitPeriod, type TrackerId } from "./trackers";
 
 export type WorkoutExercise = { exerciseId: number; name: string; kind: ExerciseKind; sets: number[] };
 export type WorkoutDetail = { id: number; date: string; note: string | null; exercises: WorkoutExercise[] };
@@ -293,4 +293,14 @@ export async function listWaists(opts: { from?: string; to?: string } = {}) {
     .from(waists)
     .where(conds.length ? and(...conds) : undefined)
     .orderBy(asc(waists.date));
+}
+
+// ---- Settings --------------------------------------------------------------------------------
+
+/** Trackers shown on Today, in order. */
+export async function getTodayTrackers(): Promise<TrackerId[]> {
+  await connection();
+  const [row] = await getDb().select({ value: settings.value }).from(settings).where(eq(settings.key, "today"));
+  if (!row || !Array.isArray(row.value)) return DEFAULT_TODAY_TRACKERS;
+  return row.value.filter(isTrackerId);
 }

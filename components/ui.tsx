@@ -1,17 +1,5 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-normal tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-fg-muted">{description}</p>}
-      </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
-    </div>
-  );
-}
-
 export function Blankslate({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="box flex flex-col items-center px-6 py-12 text-center">
@@ -34,7 +22,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 
 export function StatRow({ children }: { children: ReactNode }) {
   return (
-    <div className="box grid grid-cols-2 divide-border sm:grid-cols-4 sm:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-border sm:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-border">
+    <div className="box grid grid-cols-2 [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-border [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-border">
       {children}
     </div>
   );

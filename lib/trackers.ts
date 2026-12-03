@@ -1,4 +1,28 @@
-// Quick-counter trackers: each tap logs one timestamped event. Shared by client and server.
+// Tracker registry, shared by client and server.
+
+import type { IconName } from "@/components/icons";
+
+/** Everything the app can track. The owner picks which ones appear on Today (Settings). */
+export const TRACKER_IDS = ["cigarette", "coffee", "workout", "pint", "weight", "waist", "mood"] as const;
+export type TrackerId = (typeof TRACKER_IDS)[number];
+
+export const TRACKERS: Record<TrackerId, { id: TrackerId; label: string; icon: IconName; hint: string }> = {
+  cigarette: { id: "cigarette", label: "Cigarettes", icon: "cigarette", hint: "Tap to count one" },
+  coffee: { id: "coffee", label: "Coffee", icon: "coffee", hint: "Tap to count one" },
+  workout: { id: "workout", label: "Workout", icon: "dumbbell", hint: "Exercises and sets" },
+  pint: { id: "pint", label: "Pints", icon: "pint", hint: "Tap to count one" },
+  weight: { id: "weight", label: "Weight", icon: "scale", hint: "Once a day, kg" },
+  waist: { id: "waist", label: "Waist", icon: "ruler", hint: "Once a day, cm" },
+  mood: { id: "mood", label: "Mood", icon: "smile", hint: "Mood and energy, 1–5" },
+};
+
+export const DEFAULT_TODAY_TRACKERS: TrackerId[] = ["cigarette", "coffee", "workout"];
+
+export function isTrackerId(v: unknown): v is TrackerId {
+  return typeof v === "string" && (TRACKER_IDS as readonly string[]).includes(v);
+}
+
+// Counters: each tap logs one event.
 
 export const COUNTER_KINDS = ["cigarette", "pint", "coffee"] as const;
 export type CounterKind = (typeof COUNTER_KINDS)[number];

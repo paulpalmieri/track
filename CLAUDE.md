@@ -15,8 +15,8 @@ Single-user fitness tracker (see README.md). The owner sometimes asks Claude Cod
   network secret for that host, so the proxy injects the header: send requests **without** an Authorization
   header. Elsewhere, use `$TRACK_API_TOKEN` if it is set. Never print, log or commit the token.
   If calls return 401, the secret is missing: ask the owner to add it rather than asking for the token in chat.
-- Dates are the owner's **local calendar day**, `YYYY-MM-DD`. Resolve "today"/"yesterday" yourself
-  and state the date you used in your reply.
+- Dates are calendar days in **Europe/Paris** (hardcoded in the app), `YYYY-MM-DD`. Resolve "today"/"yesterday"
+  yourself in Paris time and state the date you used in your reply.
 - Start with `GET /api/v1/summary` to see existing exercise names and recent entries, so you reuse
   names instead of creating near-duplicates ("Pushups" vs "Push-ups").
 
@@ -54,8 +54,7 @@ Waist works the same way: `POST /api/v1/waist` with `{"date":"…","cm":84.5}` o
 ### Log cigarettes, pints, coffee
 
 `kind` is `"cigarette"`, `"pint"` or `"coffee"`. Each event is one item; `count` adds several at once.
-`time` (`"HH:MM"`, optional) is local time in `APP_TIMEZONE` (UTC if unset; `summary.timeZone` tells you which),
-or send `at` as an ISO-8601 timestamp with offset instead of `date`/`time`.
+`time` (`"HH:MM"`, optional) is Paris time, or send `at` as an ISO-8601 timestamp with offset instead of `date`/`time`.
 
 ```bash
 # "3 pints last night around 9pm"
@@ -108,7 +107,9 @@ Before a destructive call (DELETE, PUT), show the owner what will change and con
 
 - Next.js 16 with Cache Components: read `node_modules/next/dist/docs/` before using unfamiliar APIs.
   Pages render a static shell; anything reading the DB, cookies or params sits behind `<Suspense>`.
-  Use `getToday()` from `lib/request.ts` for "today" (it calls `io()` and uses the browser's timezone cookie).
+  Use `getToday()` from `lib/request.ts` for "today" (it calls `io()`); the time zone is `TIME_ZONE` in `lib/dates.ts`.
+- Mobile first (used as a home-screen PWA): one `max-w-xl` column, `TopBar` per page, bottom `TabBar` (Today, Stats, Settings).
+  Trackers are listed in `lib/trackers.ts`; which ones show on Today is a setting (`settings` table, key `today`).
 - UI follows GitHub Primer: color tokens in `app/globals.css` (light + dark), `.btn`, `.box`, `.input` classes.
 - Schema change: edit `lib/db/schema.ts` → `npm run db:generate` → commit `drizzle/*.sql`.
 - Checks: `npm run typecheck`, `npm run lint`, `npm run build`.

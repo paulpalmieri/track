@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Icon, type IconName } from "./icons";
 
 const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
@@ -11,13 +12,73 @@ const TABS: { href: string; label: string; icon: IconName; match: (p: string) =>
 ];
 
 export function TabBar() {
-  return <TabBarLinks pathname={usePathname()} />;
+  const ref = useRef<HTMLElement>(null);
+  useTapsDuringTransitions(ref);
+  return <TabBarLinks pathname={usePathname()} navRef={ref} />;
+}
+
+/**
+ * During a forward/back slide the tab bar is a view-transition participant, and browsers don't
+ * hit-test those: a tap on it would land on the page behind it. Catch such taps, end the slide
+ * and open the tapped tab instead.
+ */
+function useTapsDuringTransitions(ref: React.RefObject<HTMLElement | null>) {
+  const router = useRouter();
+  useEffect(() => {
+    let pending: string | null = null;
+    let swallowClickUntil = 0;
+    const inTransition = () => {
+      try {
+        return document.documentElement.matches(":active-view-transition");
+      } catch {
+        return false;
+      }
+    };
+    const down = (e: PointerEvent) => {
+      pending = null;
+      const nav = ref.current;
+      if (!nav || !inTransition()) return;
+      const r = nav.getBoundingClientRect();
+      if (e.clientY < r.top) return;
+      const row = (nav.firstElementChild as HTMLElement).getBoundingClientRect();
+      const i = Math.floor(((e.clientX - row.left) / row.width) * TABS.length);
+      if (i < 0 || i >= TABS.length) return;
+      pending = TABS[i].href;
+      e.preventDefault();
+      (document as Document & { activeViewTransition?: ViewTransition | null }).activeViewTransition?.skipTransition();
+    };
+    const up = () => {
+      if (!pending) return;
+      const href = pending;
+      pending = null;
+      swallowClickUntil = Date.now() + 700;
+      router.push(href);
+    };
+    const click = (e: MouseEvent) => {
+      if (Date.now() > swallowClickUntil) return;
+      swallowClickUntil = 0;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const cancel = () => (pending = null);
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("click", click, true);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", cancel, true);
+      document.removeEventListener("click", click, true);
+    };
+  }, [ref, router]);
 }
 
 /** Bottom navigation. Rendered without an active tab in the static shell, then hydrated. */
-export function TabBarLinks({ pathname }: { pathname: string | null }) {
+export function TabBarLinks({ pathname, navRef }: { pathname: string | null; navRef?: React.Ref<HTMLElement> }) {
   return (
     <nav
+      ref={navRef}
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >

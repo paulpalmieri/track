@@ -4,8 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   experimental: {
-    // Keep visited pages for 30s so switching back to a tab is instant (they refresh in the background).
-    staleTimes: { dynamic: 30, static: 60 },
+    // Keep visited and prefetched pages for 5 minutes so going back or switching tabs is instant.
+    // Pages with <RefreshIfStale> then refresh themselves in the background; our own writes
+    // (Server Actions) invalidate this cache anyway.
+    staleTimes: { dynamic: 300, static: 300 },
   },
   async redirects() {
     // Old routes from before the mobile redesign.

@@ -1,3 +1,4 @@
+import { isTrackerId, TRACKERS } from "@/lib/trackers";
 import { Icon } from "./icons";
 import { TopBar } from "./top-bar";
 
@@ -23,4 +24,10 @@ export function TodayShell() {
 
 export function TabShell({ title }: { title: string }) {
   return <TopBar title={title} />;
+}
+
+/** Stats detail pages: same title and back link as the page itself, shown while its data loads. */
+export function StatsDetailShell({ id }: { id: string }) {
+  const title = id === "workout" ? "Workouts" : isTrackerId(id) ? TRACKERS[id].label : "Stats";
+  return <TopBar title={title} back={{ href: "/stats", label: "Stats" }} />;
 }

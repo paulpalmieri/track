@@ -9,13 +9,10 @@ import { formatDay, relativeDay } from "@/lib/dates";
 import { formatDuration, formatValue } from "@/lib/format";
 import { exerciseHistory, getWorkout } from "@/lib/queries";
 import { getToday } from "@/lib/request";
-import { PageTransition } from "@/components/transitions";
 
 export default function WorkoutPage({ params }: PageProps<"/workouts/[id]">) {
   return (
-    <PageTransition>
-      <Workout params={params} />
-    </PageTransition>
+    <Workout params={params} />
   );
 }
 
@@ -44,7 +41,7 @@ async function Workout({ params }: { params: PageProps<"/workouts/[id]">["params
         title={formatDay(workout.date, { weekday: true, year: workout.date.slice(0, 4) !== today.slice(0, 4) })}
         back={{ href: dayHref, label: dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1) }}
         action={
-          <Link transitionTypes={["nav-forward"]} href={`/workouts/${workout.id}/edit`} className="btn btn-invisible h-10 px-2 text-accent">
+          <Link href={`/workouts/${workout.id}/edit`} className="btn btn-invisible h-10 px-2 text-accent">
             Edit
           </Link>
         }
@@ -62,7 +59,7 @@ async function Workout({ params }: { params: PageProps<"/workouts/[id]">["params
               <section key={i} className="box">
                 <div className="box-header">
                   <div className="flex items-center gap-2">
-                    <Link transitionTypes={["nav-forward"]} href={`/exercises/${e.exerciseId}`} className="font-semibold hover:text-accent hover:underline">
+                    <Link href={`/exercises/${e.exerciseId}`} className="font-semibold hover:text-accent hover:underline">
                       {e.name}
                     </Link>
                     {prs.has(e.exerciseId) && (

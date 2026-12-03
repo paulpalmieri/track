@@ -8,7 +8,7 @@ export function WorkoutRow({ workout, today }: { workout: WorkoutDetail; today: 
   const totalSets = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
   return (
     <li className="border-b border-border last:border-b-0">
-      <Link transitionTypes={["nav-forward"]} href={`/workouts/${workout.id}`} className="group flex items-start gap-3 px-4 py-3 hover:bg-bg-subtle">
+      <Link href={`/workouts/${workout.id}`} className="group flex items-start gap-3 px-4 py-3 hover:bg-bg-subtle">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="font-semibold group-hover:text-accent">{relativeDay(workout.date, today)}</span>

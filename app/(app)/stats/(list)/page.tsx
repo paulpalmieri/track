@@ -10,20 +10,17 @@ import { activityByDay, countsByDay, getTodayTrackers, listMoods, listWaists, li
 import { getNow, getToday } from "@/lib/request";
 import { RefreshIfStale } from "@/components/freshness";
 import { COUNTERS, isCounterKind, TRACKER_IDS, TRACKERS, type TrackerId } from "@/lib/trackers";
-import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Stats" };
 
 export default function StatsPage() {
   return (
-    <PageTransition>
-      <>
-        <TopBar title="Stats" />
-        <Page>
-          <StatsList />
-        </Page>
-      </>
-    </PageTransition>
+    <>
+      <TopBar title="Stats" />
+      <Page>
+        <StatsList />
+      </Page>
+    </>
   );
 }
 
@@ -95,7 +92,7 @@ function List({ rows }: { rows: Row[] }) {
     <ul className="box divide-y divide-border">
       {rows.map((r) => (
         <li key={r.id}>
-          <Link transitionTypes={["nav-forward"]} href={`/stats/${r.id}`} prefetch className="flex items-center gap-3 px-4 py-3 active:bg-bg-inset">
+          <Link href={`/stats/${r.id}`} prefetch className="flex items-center gap-3 px-4 py-3 active:bg-bg-inset">
             <Icon name={TRACKERS[r.id].icon} className="size-5 text-fg-muted" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">{TRACKERS[r.id].label}</span>

@@ -191,7 +191,7 @@ export function WorkoutForm({
           <Icon name="check" />
           {pending ? "Saving…" : isEdit ? "Save changes" : "Save workout"}
         </button>
-        <Link transitionTypes={["nav-back"]} href={initial ? `/workouts/${initial.id}` : "/"} className="btn">
+        <Link href={initial ? `/workouts/${initial.id}` : "/"} className="btn">
           Cancel
         </Link>
       </div>

@@ -5,7 +5,6 @@ import { getCounterSummaries } from "@/lib/habits";
 import { activityByDay, getMood, getTodayTrackers, listEvents, listWaists, listWeights, listWorkouts } from "@/lib/queries";
 import { getNow, getToday } from "@/lib/request";
 import { COUNTER_KINDS, type CounterKind } from "@/lib/trackers";
-import { PageTransition } from "@/components/transitions";
 
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const [sp, today, trackers] = await Promise.all([searchParams, getToday(), getTodayTrackers()]);
@@ -37,25 +36,23 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
     last: rows.filter((r) => r.date < date).at(-1),
   });
 
-  // Keyed by day so moving between days slides like a page change.
   return (
-    <PageTransition key={date}>
-      <TodayView
-        date={date}
-        today={today}
-        now={now}
-        trackers={trackers}
-        events={events.map((e) => ({ id: e.id, kind: e.kind, at: e.at?.toISOString() ?? null }))}
-        counters={counters}
-        workouts={workouts.map((w) => ({
-          id: w.id,
-          summary: w.exercises.map((e) => `${e.name} ${formatSets(e.sets, e.kind)}`).join(" · ") || "Empty workout",
-        }))}
-        workoutsThisWeek={week.reduce((n, d) => n + d.workouts, 0)}
-        weight={measure(weights.map((w) => ({ date: w.date, value: w.kg })))}
-        waist={measure(waists.map((w) => ({ date: w.date, value: w.cm })))}
-        mood={mood}
-      />
-    </PageTransition>
+    <TodayView
+      key={date}
+      date={date}
+      today={today}
+      now={now}
+      trackers={trackers}
+      events={events.map((e) => ({ id: e.id, kind: e.kind, at: e.at?.toISOString() ?? null }))}
+      counters={counters}
+      workouts={workouts.map((w) => ({
+        id: w.id,
+        summary: w.exercises.map((e) => `${e.name} ${formatSets(e.sets, e.kind)}`).join(" · ") || "Empty workout",
+      }))}
+      workoutsThisWeek={week.reduce((n, d) => n + d.workouts, 0)}
+      weight={measure(weights.map((w) => ({ date: w.date, value: w.kg })))}
+      waist={measure(waists.map((w) => ({ date: w.date, value: w.cm })))}
+      mood={mood}
+    />
   );
 }

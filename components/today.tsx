@@ -94,7 +94,7 @@ export function TodayView(p: TodayProps) {
         {p.trackers.length === 0 ? (
           <p className="box px-4 py-8 text-center text-sm text-fg-muted">
             Nothing to track yet.{" "}
-            <Link transitionTypes={["nav-forward"]} href="/settings" className="text-accent">
+            <Link href="/settings" className="text-accent">
               Choose trackers
             </Link>
           </p>
@@ -186,7 +186,7 @@ function DayNav({ date, today }: { date: string; today: string }) {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-bg/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="flex h-14 items-center gap-1 px-2">
-        <Link transitionTypes={["nav-back"]} href={dayHref(addDays(date, -1), today)} className="btn btn-invisible size-11 px-0" aria-label="Previous day">
+        <Link href={dayHref(addDays(date, -1), today)} className="btn btn-invisible size-11 px-0" aria-label="Previous day">
           <Icon name="chevronLeft" className="size-5" />
         </Link>
         <label className="relative flex flex-1 flex-col items-center leading-tight">
@@ -198,14 +198,14 @@ function DayNav({ date, today }: { date: string; today: string }) {
             max={today}
             onChange={(e) => {
               const v = e.target.value;
-              if (v && v !== date) router.push(dayHref(v, today), { transitionTypes: [v < date ? "nav-back" : "nav-forward"] });
+              if (v && v !== date) router.push(dayHref(v, today));
             }}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             aria-label="Pick a day"
           />
         </label>
         {date < today ? (
-          <Link transitionTypes={["nav-forward"]} href={dayHref(addDays(date, 1), today)} className="btn btn-invisible size-11 px-0" aria-label="Next day">
+          <Link href={dayHref(addDays(date, 1), today)} className="btn btn-invisible size-11 px-0" aria-label="Next day">
             <Icon name="chevronRight" className="size-5" />
           </Link>
         ) : (
@@ -283,7 +283,7 @@ function WorkoutTile({ date, today, workouts, thisWeek }: { date: string; today:
   const week = <span className="ml-auto text-xs font-normal tnum">{thisWeek} this week</span>;
   if (!workouts.length) {
     return (
-      <Link transitionTypes={["nav-forward"]} href={logHref} className={`${tile} col-span-2 gap-2 active:bg-bg-inset`}>
+      <Link href={logHref} className={`${tile} col-span-2 gap-2 active:bg-bg-inset`}>
         <TileLabel id="workout">{week}</TileLabel>
         <span className="flex items-center gap-1.5 text-base font-semibold text-accent">
           <Icon name="plus" /> Log workout
@@ -299,14 +299,14 @@ function WorkoutTile({ date, today, workouts, thisWeek }: { date: string; today:
       <ul className="mt-1">
         {workouts.map((w) => (
           <li key={w.id}>
-            <Link transitionTypes={["nav-forward"]} href={`/workouts/${w.id}`} className="flex items-center gap-2 px-3 py-2 active:bg-bg-inset">
+            <Link href={`/workouts/${w.id}`} className="flex items-center gap-2 px-3 py-2 active:bg-bg-inset">
               <span className="line-clamp-2 flex-1 text-sm">{w.summary}</span>
               <Icon name="chevronRight" className="text-fg-muted" />
             </Link>
           </li>
         ))}
       </ul>
-      <Link transitionTypes={["nav-forward"]} href={logHref} className="flex items-center gap-1.5 border-t border-border px-3 py-2.5 text-sm font-medium text-accent active:bg-bg-inset">
+      <Link href={logHref} className="flex items-center gap-1.5 border-t border-border px-3 py-2.5 text-sm font-medium text-accent active:bg-bg-inset">
         <Icon name="plus" /> Add another
       </Link>
     </div>

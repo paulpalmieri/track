@@ -110,10 +110,8 @@ Before a destructive call (DELETE, PUT), show the owner what will change and con
   render complete. Each tab and `stats/[id]` has a header-only `loading.tsx` (route groups `(today)` and
   `stats/(list)` keep it off sub-pages) so navigating shows the new header at once instead of the old page. Tabs
   and Stats rows are fully prefetched (`prefetch`, Partial Prefetching off) and kept 5 min (`staleTimes` in
-  `next.config.ts`); `RefreshIfStale` refreshes a page shown from a cache older than 30s in the background. Page transitions: wrap pages in `<PageTransition>` and tag links with
-  `transitionTypes` (`nav-forward`, `nav-back`); tab switches are not animated. React starts a view transition on
-  every page mount, and a named element can't be tapped during one, so the tab bar gets its `view-transition-name`
-  only during `nav-forward`/`nav-back` (see `app/globals.css`), and `TabBar` catches taps on it during a slide.
+  `next.config.ts`); `RefreshIfStale` refreshes a page shown from a cache older than 30s in the background.
+  No page slide animations (view transitions kept showing the old page): pages switch instantly and `main` fades in.
   Use `getToday()` from `lib/request.ts` for "today" (it calls `io()`); the time zone is `TIME_ZONE` in `lib/dates.ts`.
 - Mobile first (used as a home-screen PWA): one `max-w-xl` column, `TopBar` per page, bottom `TabBar` (Today, Stats, Settings).
   Trackers are listed in `lib/trackers.ts`; which ones show on Today is a setting (`settings` table, key `today`).

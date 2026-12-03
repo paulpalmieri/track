@@ -4,21 +4,18 @@ import { Page, TopBar } from "@/components/top-bar";
 import { WorkoutForm } from "@/components/workout-form";
 import { getWorkout, lastSetsByExercise, listExercises } from "@/lib/queries";
 import { getToday } from "@/lib/request";
-import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Edit workout" };
 
 export default async function EditWorkoutPage({ params }: PageProps<"/workouts/[id]/edit">) {
   const { id } = await params;
   return (
-    <PageTransition>
-      <>
-        <TopBar title="Edit workout" back={{ href: `/workouts/${id}`, label: "Workout" }} />
-        <Page>
-          <EditForm params={params} />
-        </Page>
-      </>
-    </PageTransition>
+    <>
+      <TopBar title="Edit workout" back={{ href: `/workouts/${id}`, label: "Workout" }} />
+      <Page>
+        <EditForm params={params} />
+      </Page>
+    </>
   );
 }
 

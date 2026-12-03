@@ -9,7 +9,7 @@ export function TopBar({ title, back, action }: { title: ReactNode; back?: { hre
       <div className="grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2">
         <div className="min-w-0">
           {back && (
-            <Link transitionTypes={["nav-back"]} href={back.href} className="inline-flex h-10 max-w-full items-center gap-0.5 rounded-md pr-2 text-accent">
+            <Link href={back.href} className="inline-flex h-10 max-w-full items-center gap-0.5 rounded-md pr-2 text-accent">
               <Icon name="chevronLeft" className="size-5" />
               <span className="truncate">{back.label}</span>
             </Link>

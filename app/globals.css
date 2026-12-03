@@ -159,78 +159,7 @@ input[type="number"] {
 }
 
 /* ---- Motion ------------------------------------------------------------------------------- */
-/* Page navigations use React <ViewTransition> (components/transitions.tsx). Forward pushes the
-   new screen in from the right, back reverses it. Tabs switch instantly (content fades in). */
-
-::view-transition {
-  pointer-events: none; /* taps during an animation reach the page */
-}
-::view-transition-group(*) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-::view-transition-old(.nav-forward) {
-  --slide: -48px;
-  animation:
-    140ms ease-in both vt-fade reverse,
-    320ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-slide reverse;
-}
-::view-transition-new(.nav-forward) {
-  --slide: 48px;
-  animation:
-    200ms ease-out 80ms both vt-fade,
-    320ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-slide;
-}
-::view-transition-old(.nav-back) {
-  --slide: 48px;
-  animation:
-    140ms ease-in both vt-fade reverse,
-    320ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-slide reverse;
-}
-::view-transition-new(.nav-back) {
-  --slide: -48px;
-  animation:
-    200ms ease-out 80ms both vt-fade,
-    320ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-slide;
-}
-
-/* React starts a view transition on every page mount, tab switches included. Keep those
-   invisible: the root never cross-fades. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-
-/* The tab bar is the fixed anchor during forward/back slides: it stays above the sliding content.
-   Named only then, because a named element can't be tapped while a transition runs, and tab
-   switches must take every tap. */
-html:active-view-transition-type(nav-forward, nav-back) nav[aria-label="Main"] {
-  view-transition-name: tab-bar;
-}
-::view-transition-group(tab-bar) {
-  animation: none;
-  z-index: 100;
-}
-::view-transition-old(tab-bar) {
-  display: none;
-}
-::view-transition-new(tab-bar) {
-  animation: none;
-}
-
-@keyframes vt-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes vt-slide {
-  from {
-    translate: var(--slide) 0;
-  }
-}
-
-/* Page content fades in when it appears (after a tab's header-only loading state). */
+/* Pages switch instantly, no slide: their content fades in (quick and never shows the old page). */
 @keyframes content-in {
   from {
     opacity: 0;
@@ -272,7 +201,7 @@ dialog[open] {
   }
 }
 dialog[open]::backdrop {
-  animation: vt-fade 200ms ease-out;
+  animation: content-in 200ms ease-out;
 }
 
 /* Toasts and new list rows. */
@@ -297,12 +226,6 @@ dialog[open]::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
   *,
   ::backdrop {
     animation-duration: 0s !important;

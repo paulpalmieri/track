@@ -10,7 +10,6 @@ import { addDays, formatDay, relativeDay } from "@/lib/dates";
 import { formatDuration, formatSets, formatValueWithUnit } from "@/lib/format";
 import { exerciseHistory, getExercise } from "@/lib/queries";
 import { getToday } from "@/lib/request";
-import { PageTransition } from "@/components/transitions";
 
 const ROWS = 20;
 
@@ -22,9 +21,7 @@ const RANGES = [
 
 export default function ExercisePage({ params, searchParams }: PageProps<"/exercises/[id]">) {
   return (
-    <PageTransition>
-      <ExerciseDetail params={params} searchParams={searchParams} />
-    </PageTransition>
+    <ExerciseDetail params={params} searchParams={searchParams} />
   );
 }
 
@@ -119,7 +116,7 @@ async function ExerciseDetail({ params, searchParams }: Pick<PageProps<"/exercis
                     {[...sessions].reverse().slice(0, sp.all === "1" ? undefined : ROWS).map((s) => (
                       <tr key={s.workoutId} className="border-b border-border last:border-0 hover:bg-bg-subtle">
                         <td className="px-4 py-2 whitespace-nowrap">
-                          <Link transitionTypes={["nav-forward"]} href={`/workouts/${s.workoutId}`} className="text-accent hover:underline">
+                          <Link href={`/workouts/${s.workoutId}`} className="text-accent hover:underline">
                             {formatDay(s.date, { year: s.date.slice(0, 4) !== today.slice(0, 4) })}
                           </Link>
                         </td>

@@ -8,7 +8,9 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Overview", icon: "graph" },
   { href: "/workouts", label: "Workouts", icon: "history" },
   { href: "/exercises", label: "Exercises", icon: "list" },
-  { href: "/weight", label: "Weight", icon: "pulse" },
+  { href: "/habits", label: "Habits", icon: "repeat" },
+  { href: "/body", label: "Body", icon: "pulse" },
+  { href: "/mood", label: "Mood", icon: "smile" },
 ];
 
 export function Nav() {

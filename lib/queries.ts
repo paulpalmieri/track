@@ -2,7 +2,8 @@ import "server-only";
 import { connection } from "next/server";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "./db";
-import { exercises, sets, weights, workouts, type Exercise, type ExerciseKind } from "./db/schema";
+import { events, exercises, limits, moods, sets, waists, weights, workouts, type Exercise, type ExerciseKind } from "./db/schema";
+import { COUNTER_KINDS, type CounterKind, type LimitPeriod } from "./trackers";
 
 export type WorkoutExercise = { exerciseId: number; name: string; kind: ExerciseKind; sets: number[] };
 export type WorkoutDetail = { id: number; date: string; note: string | null; exercises: WorkoutExercise[] };
@@ -191,4 +192,105 @@ export async function listWeights(opts: { from?: string; to?: string } = {}) {
     .from(weights)
     .where(conds.length ? and(...conds) : undefined)
     .orderBy(asc(weights.date));
+}
+
+// ---- Counters --------------------------------------------------------------------------------
+
+export async function countsByDay(kind: CounterKind, from: string, to: string) {
+  await connection();
+  return getDb()
+    .select({ date: events.date, count: sql<number>`count(*)::int` })
+    .from(events)
+    .where(and(eq(events.kind, kind), gte(events.date, from), lte(events.date, to)))
+    .groupBy(events.date)
+    .orderBy(asc(events.date));
+}
+
+/** Count per counter kind for days in [from, to]. */
+export async function countsByKind(from: string, to: string): Promise<Record<CounterKind, number>> {
+  await connection();
+  const rows = await getDb()
+    .select({ kind: events.kind, count: sql<number>`count(*)::int` })
+    .from(events)
+    .where(and(gte(events.date, from), lte(events.date, to)))
+    .groupBy(events.kind);
+  const out = Object.fromEntries(COUNTER_KINDS.map((k) => [k, 0])) as Record<CounterKind, number>;
+  for (const r of rows) out[r.kind] = r.count;
+  return out;
+}
+
+export async function listEvents(opts: { kind?: CounterKind; from?: string; to?: string; limit?: number }) {
+  await connection();
+  const conds = [];
+  if (opts.kind) conds.push(eq(events.kind, opts.kind));
+  if (opts.from) conds.push(gte(events.date, opts.from));
+  if (opts.to) conds.push(lte(events.date, opts.to));
+  return getDb()
+    .select({ id: events.id, kind: events.kind, date: events.date, at: events.at })
+    .from(events)
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(desc(events.date), sql`${events.at} desc nulls last`, desc(events.id))
+    .limit(opts.limit ?? 500);
+}
+
+export async function lastEventAt(kind: CounterKind): Promise<Date | null> {
+  await connection();
+  const [row] = await getDb()
+    .select({ at: events.at })
+    .from(events)
+    .where(and(eq(events.kind, kind), sql`${events.at} is not null`))
+    .orderBy(desc(events.at))
+    .limit(1);
+  return row?.at ?? null;
+}
+
+/** Timestamps (only events with a known time) since `from`, for the time-of-day chart. */
+export async function eventTimes(kind: CounterKind, from: string): Promise<Date[]> {
+  await connection();
+  const rows = await getDb()
+    .select({ at: events.at })
+    .from(events)
+    .where(and(eq(events.kind, kind), gte(events.date, from), sql`${events.at} is not null`));
+  return rows.map((r) => r.at!);
+}
+
+export async function getLimits(): Promise<Partial<Record<CounterKind, { period: LimitPeriod; max: number }>>> {
+  await connection();
+  const rows = await getDb().select().from(limits);
+  return Object.fromEntries(rows.map((r) => [r.kind, { period: r.period, max: r.max }]));
+}
+
+// ---- Mood & waist ----------------------------------------------------------------------------
+
+export async function listMoods(opts: { from?: string; to?: string } = {}) {
+  await connection();
+  const conds = [];
+  if (opts.from) conds.push(gte(moods.date, opts.from));
+  if (opts.to) conds.push(lte(moods.date, opts.to));
+  return getDb()
+    .select({ date: moods.date, mood: moods.mood, energy: moods.energy, note: moods.note })
+    .from(moods)
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(asc(moods.date));
+}
+
+export async function getMood(date: string) {
+  await connection();
+  const [row] = await getDb()
+    .select({ date: moods.date, mood: moods.mood, energy: moods.energy, note: moods.note })
+    .from(moods)
+    .where(eq(moods.date, date));
+  return row ?? null;
+}
+
+export async function listWaists(opts: { from?: string; to?: string } = {}) {
+  await connection();
+  const conds = [];
+  if (opts.from) conds.push(gte(waists.date, opts.from));
+  if (opts.to) conds.push(lte(waists.date, opts.to));
+  return getDb()
+    .select({ date: waists.date, cm: waists.cm })
+    .from(waists)
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(asc(waists.date));
 }

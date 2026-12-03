@@ -12,7 +12,9 @@ type Props = {
   /** Optional smoothed series drawn as the line (e.g. a moving average). */
   trend?: Point[];
   /** How values are formatted on the axis and in the tooltip. */
-  unit: "kg" | "reps" | "time";
+  unit: "kg" | "cm" | "reps" | "time" | "score";
+  /** Fixed y-range, e.g. [1, 5] for ratings. */
+  domain?: [number, number];
   height?: number;
   /** Labels used in the legend/tooltip when a trend is present. */
   labels?: { points: string; trend: string };
@@ -40,11 +42,13 @@ function niceTicks(min: number, max: number, integer: boolean, count = 4): numbe
 
 const FORMATTERS: Record<Props["unit"], (v: number) => string> = {
   kg: (v) => v.toFixed(1),
+  cm: (v) => v.toFixed(1),
+  score: (v) => String(Math.round(v)),
   reps: (v) => String(Math.round(v)),
   time: (v) => formatDuration(v),
 };
 
-export function LineChart({ points, trend, unit, height = 220, labels, zeroBased = false }: Props) {
+export function LineChart({ points, trend, unit, height = 220, labels, zeroBased = false, domain }: Props) {
   const format = FORMATTERS[unit];
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -74,9 +78,11 @@ export function LineChart({ points, trend, unit, height = 220, labels, zeroBased
       min -= pad;
       max += pad;
     }
-    const ticks = niceTicks(min, max, unit !== "kg");
-    const yMin = zeroBased ? 0 : ticks[0];
-    const yMax = ticks[ticks.length - 1];
+    const ticks = domain
+      ? Array.from({ length: domain[1] - domain[0] + 1 }, (_, i) => domain[0] + i)
+      : niceTicks(min, max, unit !== "kg" && unit !== "cm");
+    const yMin = domain ? domain[0] : zeroBased ? 0 : ticks[0];
+    const yMax = domain ? domain[1] : ticks[ticks.length - 1];
     const innerW = width - PAD.left - PAD.right;
     const innerH = height - PAD.top - PAD.bottom;
     const x = (date: string) =>
@@ -89,7 +95,7 @@ export function LineChart({ points, trend, unit, height = 220, labels, zeroBased
         ? [points[0].date]
         : Array.from({ length: nLabels }, (_, i) => points[Math.round((i / (nLabels - 1)) * (points.length - 1))].date);
     return { x, y, ticks: ticks.filter((t) => t >= yMin && t <= yMax), xLabels: [...new Set(xLabels)], innerW };
-  }, [points, trend, width, height, zeroBased, unit]);
+  }, [points, trend, width, height, zeroBased, unit, domain]);
 
   const showYear = points.length > 0 && points[0].date.slice(0, 4) !== points[points.length - 1].date.slice(0, 4);
 

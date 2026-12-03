@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: { default: "track", template: "%s · track" },
   description: "Personal fitness tracker",
   robots: { index: false, follow: false },
+  appleWebApp: { title: "track", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

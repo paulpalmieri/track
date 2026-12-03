@@ -26,3 +26,9 @@ export async function requireSession(): Promise<void> {
   const value = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!(await isValidSession(value))) redirect("/login");
 }
+
+/** Current time for "time since" displays, read at request time. */
+export async function getNow(): Promise<number> {
+  await io();
+  return Date.now();
+}

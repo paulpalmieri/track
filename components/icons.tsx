@@ -16,6 +16,11 @@ const PATHS = {
   archive: "M2 3h12v3H2z M3 6v7h10V6 M6.5 9h3",
   chevronRight: "M6 3.5l4.5 4.5L6 12.5",
   calendar: "M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3",
+  cigarette: "M1.5 9.5h12v3h-12z M10 9.5v3 M12.5 7.5c0-1.2-1-1.3-1-2.5s1-1.3 1-2.5 M14.5 7.5c0-1.2-1-1.3-1-2.5",
+  pint: "M4 2.5h8l-1 11H5z M4.3 5.5h7.4",
+  coffee: "M2.5 6.5h8.5v3.5a3 3 0 0 1-3 3h-2.5a3 3 0 0 1-3-3z M11 7.5h1a1.75 1.75 0 0 1 0 3.5h-1 M5.5 2.5v2 M8 2.5v2",
+  smile: "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z M5.5 9.5s1 1.5 2.5 1.5 2.5-1.5 2.5-1.5 M6 6.5h.01 M10 6.5h.01",
+  ruler: "M2 10.5l8.5-8.5 3.5 3.5L5.5 14z M5 7.5l1.5 1.5 M7 5.5l1.5 1.5 M9 3.5l1.5 1.5",
 } as const;
 
 export type IconName = keyof typeof PATHS;

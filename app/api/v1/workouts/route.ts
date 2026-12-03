@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { api, json, readJson } from "@/lib/api";
+import { api, json, readJson, isBulk } from "@/lib/api";
 import { DATE_RE } from "@/lib/dates";
 import { createWorkout } from "@/lib/mutations";
 import { getWorkout, listWorkouts } from "@/lib/queries";
@@ -26,13 +26,14 @@ export const GET = api(async (req) => {
  */
 export const POST = api(async (req) => {
   const body = await readJson(req);
-  const many = z.object({ workouts: z.array(workoutSchema).min(1).max(500) }).safeParse(body);
-  const inputs = many.success ? many.data.workouts : [workoutSchema.parse(body)];
+  // A body with `workouts` is a bulk request; validating it as such makes errors point at the bad item.
+  const bulk = isBulk(body, "workouts");
+  const inputs = bulk ? z.object({ workouts: z.array(workoutSchema).min(1).max(500) }).parse(body).workouts : [workoutSchema.parse(body)];
   const created = [];
   for (const input of inputs) {
     const id = await createWorkout(input);
     created.push(await getWorkout(id));
   }
   revalidatePath("/", "layout");
-  return json(many.success ? { workouts: created } : { workout: created[0] }, 201);
+  return json(bulk ? { workouts: created } : { workout: created[0] }, 201);
 });

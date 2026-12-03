@@ -63,3 +63,59 @@ export function relativeDay(day: string, today: string): string {
   if (diff > 1 && diff < 7) return `${diff} days ago`;
   return formatDay(day, { year: day.slice(0, 4) !== today.slice(0, 4) });
 }
+
+export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Offset of `timeZone` from UTC at instant `utcMs`, in ms. */
+function tzOffsetMs(utcMs: number, timeZone: string): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(new Date(utcMs))
+      .map((p) => [p.type, p.value]),
+  );
+  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return asUtc - Math.floor(utcMs / 1000) * 1000;
+}
+
+/** Local wall-clock time ("YYYY-MM-DD" + "HH:MM") in `timeZone` -> UTC Date. */
+export function zonedToUtc(day: string, time: string, timeZone: string): Date {
+  const [y, m, d] = day.split("-").map(Number);
+  const [hh, mm] = time.split(":").map(Number);
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const first = guess - tzOffsetMs(guess, timeZone);
+  // Re-check once around DST transitions.
+  return new Date(guess - tzOffsetMs(first, timeZone));
+}
+
+/** Local calendar day of an instant. */
+export function dayOf(at: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+}
+
+/** "14:32" in `timeZone`. */
+export function timeOf(at: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
+}
+
+/** Local hour 0–23 of an instant. */
+export function hourOf(at: Date, timeZone: string): number {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(at));
+}
+
+/** "2h 15m", "3d 4h", "12m" */
+export function formatElapsed(ms: number): string {
+  const min = Math.max(0, Math.floor(ms / 60000));
+  if (min < 60) return `${min}m`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h}h ${min % 60}m`;
+  return `${Math.floor(h / 24)}d ${h % 24}h`;
+}

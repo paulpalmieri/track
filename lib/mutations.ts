@@ -1,8 +1,10 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "./db";
-import { exercises, sets, weights, workouts, type Exercise } from "./db/schema";
-import type { WeightInput, WorkoutExerciseInput, WorkoutInput } from "./validation";
+import { events, exercises, limits, moods, sets, waists, weights, workouts, type Exercise } from "./db/schema";
+import type { CounterKind, LimitPeriod } from "./trackers";
+import { dayOf, zonedToUtc } from "./dates";
+import type { MoodInput, WeightInput, WorkoutExerciseInput, WorkoutInput } from "./validation";
 
 export class NotFoundError extends Error {}
 export class ConflictError extends Error {}
@@ -114,4 +116,68 @@ export async function deleteExercise(id: number): Promise<void> {
   if (used) throw new ConflictError("Exercise has logged sets; archive it instead");
   const deleted = await db.delete(exercises).where(eq(exercises.id, id)).returning({ id: exercises.id });
   if (!deleted.length) throw new NotFoundError(`Exercise ${id} not found`);
+}
+
+// ---- Counters (cigarettes, pints, coffee) -------------------------------------------------
+
+/** Inserts `count` identical events. Returns their ids. */
+export async function addEvents(e: { kind: CounterKind; date: string; at: Date | null; count: number }): Promise<number[]> {
+  const rows = Array.from({ length: e.count }, () => ({ kind: e.kind, date: e.date, at: e.at }));
+  const inserted = await getDb().insert(events).values(rows).returning({ id: events.id });
+  return inserted.map((r) => r.id);
+}
+
+export async function deleteEvent(id: number): Promise<boolean> {
+  const deleted = await getDb().delete(events).where(eq(events.id, id)).returning({ id: events.id });
+  return deleted.length > 0;
+}
+
+export async function setLimit(kind: CounterKind, period: LimitPeriod, max: number | null): Promise<void> {
+  const db = getDb();
+  if (max === null) {
+    await db.delete(limits).where(eq(limits.kind, kind));
+    return;
+  }
+  await db.insert(limits).values({ kind, period, max }).onConflictDoUpdate({ target: limits.kind, set: { period, max } });
+}
+
+// ---- Mood & waist ---------------------------------------------------------------------------
+
+/** Upserts a day's check-in; fields left undefined keep their current value. */
+export async function upsertMood(input: MoodInput): Promise<void> {
+  const patch: Partial<typeof moods.$inferInsert> = { updatedAt: new Date() };
+  if (input.mood !== undefined) patch.mood = input.mood;
+  if (input.energy !== undefined) patch.energy = input.energy;
+  if (input.note !== undefined) patch.note = input.note;
+  await getDb()
+    .insert(moods)
+    .values({ date: input.date, mood: input.mood ?? null, energy: input.energy ?? null, note: input.note ?? null })
+    .onConflictDoUpdate({ target: moods.date, set: patch });
+}
+
+export async function deleteMood(date: string): Promise<boolean> {
+  const deleted = await getDb().delete(moods).where(eq(moods.date, date)).returning({ date: moods.date });
+  return deleted.length > 0;
+}
+
+export async function upsertWaist(input: { date: string; cm: number }): Promise<void> {
+  const cm = Math.round(input.cm * 10) / 10;
+  await getDb().insert(waists).values({ date: input.date, cm }).onConflictDoUpdate({ target: waists.date, set: { cm } });
+}
+
+export async function deleteWaist(date: string): Promise<boolean> {
+  const deleted = await getDb().delete(waists).where(eq(waists.date, date)).returning({ date: waists.date });
+  return deleted.length > 0;
+}
+
+/** Turns API/form input into a stored (date, at) pair, interpreting local times in `timeZone`. */
+export function resolveEventTime(
+  input: { date?: string; time?: string; at?: string },
+  timeZone: string,
+): { date: string; at: Date | null } {
+  if (input.at) {
+    const at = new Date(input.at);
+    return { date: input.date ?? dayOf(at, timeZone), at };
+  }
+  return { date: input.date!, at: input.time ? zonedToUtc(input.date!, input.time, timeZone) : null };
 }

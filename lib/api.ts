@@ -49,3 +49,19 @@ export function parseId(raw: string): number {
   if (!Number.isInteger(id) || id <= 0) throw new NotFoundError(`Invalid id: ${raw}`);
   return id;
 }
+
+/** Timezone used to interpret local times sent to the API (no browser cookie there). */
+export function apiTimeZone(): string {
+  const tz = process.env.APP_TIMEZONE;
+  try {
+    if (tz) {
+      new Intl.DateTimeFormat("en-US", { timeZone: tz });
+      return tz;
+    }
+  } catch {}
+  return "UTC";
+}
+
+export function isBulk(body: unknown, key: string): boolean {
+  return typeof body === "object" && body !== null && key in body;
+}

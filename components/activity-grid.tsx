@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, formatDay, startOfWeek } from "@/lib/dates";
 
-type Day = { date: string; sets: number; workouts: number };
+export type GridDay = { date: string; count: number; /** extra tooltip text, e.g. "in 2 workouts" */ detail?: string };
+type Day = GridDay;
 
 const CELL = 11;
 const GAP = 3;
@@ -13,21 +14,37 @@ const TOP = 18;
 const WEEKS = 53;
 const ROW_LABELS: Record<number, string> = { 0: "Mon", 2: "Wed", 4: "Fri" };
 
-function level(sets: number, scaleMax: number): number {
-  if (sets <= 0) return 0;
-  const q = sets / scaleMax;
+function level(count: number, scaleMax: number): number {
+  if (count <= 0) return 0;
+  const q = count / scaleMax;
   return q <= 0.25 ? 1 : q <= 0.5 ? 2 : q <= 0.75 ? 3 : 4;
 }
 
+type Palette = "green" | "orange" | "brown";
+
 /** GitHub-style contribution grid: one cell per day, Monday-first rows, last 53 weeks. */
-export function ActivityGrid({ today, days }: { today: string; days: Day[] }) {
+export function ActivityGrid({
+  today,
+  days,
+  unit = ["set", "sets"],
+  palette = "green",
+  minScale = 10,
+}: {
+  today: string;
+  days: Day[];
+  unit?: [string, string];
+  palette?: Palette;
+  /** Count that maps to the darkest shade at minimum (avoids one small day looking maxed out). */
+  minScale?: number;
+}) {
+  const color = (l: number) => (l === 0 ? "var(--grid-0)" : palette === "green" ? `var(--grid-${l})` : `var(--${palette}-${l})`);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ day: Day; x: number; y: number } | null>(null);
 
   const { cells, months, width, height } = useMemo(() => {
     const byDate = new Map(days.map((d) => [d.date, d]));
     const start = addDays(startOfWeek(today), -(WEEKS - 1) * 7);
-    const scaleMax = Math.max(10, ...days.map((d) => d.sets));
+    const scaleMax = Math.max(minScale, ...days.map((d) => d.count));
     const cells: { day: Day; x: number; y: number; level: number }[] = [];
     const months: { label: string; x: number }[] = [];
     let lastMonth = "";
@@ -44,12 +61,12 @@ export function ActivityGrid({ today, days }: { today: string; days: Day[] }) {
       for (let d = 0; d < 7; d++) {
         const date = addDays(weekStart, d);
         if (date > today) break;
-        const day = byDate.get(date) ?? { date, sets: 0, workouts: 0 };
-        cells.push({ day, x: LEFT + w * STEP, y: TOP + d * STEP, level: level(day.sets, scaleMax) });
+        const day = byDate.get(date) ?? { date, count: 0 };
+        cells.push({ day, x: LEFT + w * STEP, y: TOP + d * STEP, level: level(day.count, scaleMax) });
       }
     }
     return { cells, months, width: LEFT + WEEKS * STEP, height: TOP + 7 * STEP };
-  }, [today, days]);
+  }, [today, days, minScale]);
 
   // Tooltip position is stored relative to the visible area (accounts for horizontal scroll).
   const show = (c: { day: Day; x: number; y: number }) =>
@@ -63,7 +80,7 @@ export function ActivityGrid({ today, days }: { today: string; days: Day[] }) {
   return (
     <div className="relative">
       <div ref={scrollRef} className="overflow-x-auto pb-1" onMouseLeave={() => setHover(null)} onScroll={() => setHover(null)}>
-        <svg width={width} height={height} className="block" role="img" aria-label="Workout activity over the last year">
+        <svg width={width} height={height} className="block" role="img" aria-label="Activity over the last year">
           {months.map((m) => (
             <text key={m.x} x={m.x} y={10} className="fill-fg text-[11px]">
               {m.label}
@@ -82,7 +99,7 @@ export function ActivityGrid({ today, days }: { today: string; days: Day[] }) {
               width={CELL}
               height={CELL}
               rx={2}
-              fill={`var(--grid-${c.level})`}
+              fill={color(c.level)}
               stroke="var(--border-muted)"
               strokeOpacity={c.level === 0 ? 0.6 : 0.25}
               strokeWidth={1}
@@ -93,11 +110,11 @@ export function ActivityGrid({ today, days }: { today: string; days: Day[] }) {
           ))}
         </svg>
       </div>
-      {hover && <GridTooltip hover={hover} />}
+      {hover && <GridTooltip hover={hover} unit={unit} />}
       <div className="mt-2 flex items-center justify-end gap-1 text-xs text-fg-muted">
         <span className="mr-1">Less</span>
         {[0, 1, 2, 3, 4].map((l) => (
-          <span key={l} className="inline-block size-[11px] rounded-[2px]" style={{ background: `var(--grid-${l})`, outline: "1px solid var(--border-muted)", outlineOffset: -1 }} />
+          <span key={l} className="inline-block size-[11px] rounded-[2px]" style={{ background: color(l), outline: "1px solid var(--border-muted)", outlineOffset: -1 }} />
         ))}
         <span className="ml-1">More</span>
       </div>
@@ -105,12 +122,13 @@ export function ActivityGrid({ today, days }: { today: string; days: Day[] }) {
   );
 }
 
-function GridTooltip({ hover }: { hover: { day: Day; x: number; y: number } }) {
+function GridTooltip({ hover, unit }: { hover: { day: Day; x: number; y: number }; unit: [string, string] }) {
   const { day } = hover;
+  const on = formatDay(day.date, { weekday: true });
   const text =
-    day.sets === 0
-      ? `No workout on ${formatDay(day.date, { weekday: true })}`
-      : `${day.sets} set${day.sets === 1 ? "" : "s"}${day.workouts > 1 ? ` in ${day.workouts} workouts` : ""} on ${formatDay(day.date, { weekday: true })}`;
+    day.count === 0
+      ? `No ${unit[1]} on ${on}`
+      : `${day.count} ${day.count === 1 ? unit[0] : unit[1]}${day.detail ? ` ${day.detail}` : ""} on ${on}`;
   return (
     <div
       className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md bg-[#25292e] px-2 py-1 text-xs whitespace-nowrap text-white shadow-lg"

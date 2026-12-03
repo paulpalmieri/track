@@ -10,6 +10,11 @@ import { formatKg, formatSigned } from "@/lib/format";
 import { activityByDay, listWeights, listWorkouts } from "@/lib/queries";
 import { getToday } from "@/lib/request";
 import { movingAverage } from "@/lib/stats";
+import { MoodPicker } from "@/components/mood-picker";
+import { QuickLogCard } from "@/components/quick-log";
+import { getCounterSummaries } from "@/lib/habits";
+import { getMood } from "@/lib/queries";
+import { COUNTER_KINDS } from "@/lib/trackers";
 
 export default function OverviewPage({ searchParams }: PageProps<"/">) {
   return (
@@ -22,10 +27,12 @@ export default function OverviewPage({ searchParams }: PageProps<"/">) {
 async function Overview({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [{ saved }, today] = await Promise.all([searchParams, getToday()]);
   const yearAgo = addDays(today, -370);
-  const [activity, recent, weights] = await Promise.all([
+  const [activity, recent, weights, counters, mood] = await Promise.all([
     activityByDay(yearAgo, today),
     listWorkouts({ limit: 6 }),
     listWeights({ from: addDays(today, -97) }),
+    getCounterSummaries(today),
+    getMood(today),
   ]);
 
   const weekStart = startOfWeek(today);
@@ -54,6 +61,23 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/">["search
         </div>
       )}
 
+      <section aria-label="Quick log" className="grid gap-3 lg:grid-cols-[3fr_2fr]">
+        <div className="grid grid-cols-3 gap-3">
+          {COUNTER_KINDS.map((k) => (
+            <QuickLogCard key={k} kind={k} count={counters[k].current} period={counters[k].period} limit={counters[k].limit} />
+          ))}
+        </div>
+        <div className="box p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">How are you today?</h2>
+            <Link href="/mood" className="text-xs text-accent hover:underline">
+              History
+            </Link>
+          </div>
+          <MoodPicker date={today} initial={mood} />
+        </div>
+      </section>
+
       <StatRow>
         <Stat label="This week" value={`${thisWeek} workout${thisWeek === 1 ? "" : "s"}`} hint={streak > 1 ? `${streak}-week streak` : streak === 1 ? "Active this week" : "No workouts yet"} />
         <Stat label="Last 30 days" value={`${active30} active day${active30 === 1 ? "" : "s"}`} hint={`${sets30} sets`} />
@@ -70,7 +94,10 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/">["search
           <span className="font-semibold">{yearWorkouts}</span> workouts in the last year
         </h2>
         <div className="box p-4">
-          <ActivityGrid today={today} days={activity} />
+          <ActivityGrid
+            today={today}
+            days={activity.map((d) => ({ date: d.date, count: d.sets, detail: d.workouts > 1 ? `in ${d.workouts} workouts` : undefined }))}
+          />
         </div>
       </section>
 
@@ -105,7 +132,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/">["search
         <section className="min-w-0">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-base font-semibold">Weight · 90 days</h2>
-            <Link href="/weight" className="text-sm text-accent hover:underline">
+            <Link href="/body" className="text-sm text-accent hover:underline">
               {latestWeight?.date === today ? "Details" : "Log weight"}
             </Link>
           </div>

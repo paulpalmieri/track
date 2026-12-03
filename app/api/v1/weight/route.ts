@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { api, json, readJson } from "@/lib/api";
+import { api, json, readJson, isBulk } from "@/lib/api";
 import { DATE_RE } from "@/lib/dates";
 import { upsertWeight } from "@/lib/mutations";
 import { listWeights } from "@/lib/queries";
@@ -17,8 +17,9 @@ export const GET = api(async (req) => {
 /** POST { date, kg } or { entries: [{ date, kg }, ...] }. Upserts: one entry per date. */
 export const POST = api(async (req) => {
   const body = await readJson(req);
-  const many = z.object({ entries: z.array(weightSchema).min(1).max(5000) }).safeParse(body);
-  const entries = many.success ? many.data.entries : [weightSchema.parse(body)];
+  // A body with `entries` is a bulk request; validating it as such makes errors point at the bad item.
+  const bulk = isBulk(body, "entries");
+  const entries = bulk ? z.object({ entries: z.array(weightSchema).min(1).max(5000) }).parse(body).entries : [weightSchema.parse(body)];
   for (const e of entries) await upsertWeight(e);
   revalidatePath("/", "layout");
   return json({ saved: entries.length }, 201);

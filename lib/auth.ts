@@ -55,7 +55,7 @@ export type ApiAuthResult = "ok" | "missing" | "malformed" | "invalid";
 
 /** Checks `Authorization: Bearer <API_TOKEN>`. The failure reason never reveals anything about the token. */
 export async function checkApiRequest(authorization: string | null): Promise<ApiAuthResult> {
-  const token = process.env.API_TOKEN;
+  const token = process.env.API_TOKEN?.trim(); // tolerate whitespace pasted into the env var
   if (!authorization) return "missing";
   const m = authorization.match(/^Bearer\s+(\S+)\s*$/i);
   if (!m) return "malformed";

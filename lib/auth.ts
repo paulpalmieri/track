@@ -51,10 +51,13 @@ export async function checkPassword(input: string): Promise<boolean> {
   return safeEqual(input, password);
 }
 
-export async function isValidApiRequest(authorization: string | null): Promise<boolean> {
+export type ApiAuthResult = "ok" | "missing" | "malformed" | "invalid";
+
+/** Checks `Authorization: Bearer <API_TOKEN>`. The failure reason never reveals anything about the token. */
+export async function checkApiRequest(authorization: string | null): Promise<ApiAuthResult> {
   const token = process.env.API_TOKEN;
-  if (!token || !authorization) return false;
-  const m = authorization.match(/^Bearer\s+(.+)$/i);
-  if (!m) return false;
-  return safeEqual(m[1].trim(), token);
+  if (!authorization) return "missing";
+  const m = authorization.match(/^Bearer\s+(\S+)\s*$/i);
+  if (!m) return "malformed";
+  return token && (await safeEqual(m[1], token)) ? "ok" : "invalid";
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { isValidApiRequest } from "./auth";
+import { checkApiRequest } from "./auth";
 import { ConflictError, NotFoundError } from "./mutations";
 import { formatZodError } from "./validation";
 
@@ -18,8 +18,14 @@ type Handler<C> = (req: Request, ctx: C) => Promise<Response>;
 export function api<C>(handler: Handler<C>): Handler<C> {
   return async (req, ctx) => {
     if (!process.env.API_TOKEN) return apiError(503, "API_TOKEN is not configured on the server");
-    if (!(await isValidApiRequest(req.headers.get("authorization")))) {
-      return apiError(401, "Missing or invalid bearer token");
+    const auth = await checkApiRequest(req.headers.get("authorization"));
+    if (auth !== "ok") {
+      const reasons = {
+        missing: "Missing Authorization header",
+        malformed: "Authorization header must be exactly 'Bearer <token>'",
+        invalid: "Invalid API token",
+      };
+      return apiError(401, reasons[auth]);
     }
     try {
       return await handler(req, ctx);

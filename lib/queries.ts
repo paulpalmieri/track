@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "./db";
 import { exercises, sets, weights, workouts, type Exercise, type ExerciseKind } from "./db/schema";
@@ -34,6 +35,7 @@ async function attachSets(rows: { id: number; date: string; note: string | null 
 }
 
 export async function listWorkouts(opts: { from?: string; to?: string; limit?: number; offset?: number } = {}) {
+  await connection(); // DB reads only happen at request time, never during the build
   const conds = [];
   if (opts.from) conds.push(gte(workouts.date, opts.from));
   if (opts.to) conds.push(lte(workouts.date, opts.to));
@@ -48,11 +50,13 @@ export async function listWorkouts(opts: { from?: string; to?: string; limit?: n
 }
 
 export async function countWorkouts(): Promise<number> {
+  await connection(); // DB reads only happen at request time, never during the build
   const [row] = await getDb().select({ n: sql<number>`count(*)::int` }).from(workouts);
   return row.n;
 }
 
 export async function getWorkout(id: number): Promise<WorkoutDetail | null> {
+  await connection(); // DB reads only happen at request time, never during the build
   const rows = await getDb()
     .select({ id: workouts.id, date: workouts.date, note: workouts.note })
     .from(workouts)
@@ -63,6 +67,7 @@ export async function getWorkout(id: number): Promise<WorkoutDetail | null> {
 
 /** Sets logged per day in [from, to]. */
 export async function activityByDay(from: string, to: string) {
+  await connection(); // DB reads only happen at request time, never during the build
   return getDb()
     .select({
       date: workouts.date,
@@ -83,6 +88,7 @@ export type ExerciseSummary = Exercise & {
 };
 
 export async function listExercises(opts: { includeArchived?: boolean } = {}): Promise<ExerciseSummary[]> {
+  await connection(); // DB reads only happen at request time, never during the build
   const stats = getDb()
     .select({
       exerciseId: sets.exerciseId,
@@ -119,6 +125,7 @@ export async function listExercises(opts: { includeArchived?: boolean } = {}): P
 }
 
 export async function getExercise(id: number): Promise<Exercise | null> {
+  await connection(); // DB reads only happen at request time, never during the build
   const [row] = await getDb().select().from(exercises).where(eq(exercises.id, id));
   return row ?? null;
 }
@@ -127,6 +134,7 @@ export type ExerciseSession = { workoutId: number; date: string; sets: number[];
 
 /** Every session of one exercise, oldest first. */
 export async function exerciseHistory(exerciseId: number): Promise<ExerciseSession[]> {
+  await connection(); // DB reads only happen at request time, never during the build
   const rows = await getDb()
     .select({ workoutId: sets.workoutId, date: workouts.date, value: sets.value })
     .from(sets)
@@ -150,6 +158,7 @@ export async function exerciseHistory(exerciseId: number): Promise<ExerciseSessi
 
 /** For each exercise, the sets from the most recent session (used to prefill the log form). */
 export async function lastSetsByExercise(): Promise<Record<number, { date: string; sets: number[] }>> {
+  await connection(); // DB reads only happen at request time, never during the build
   const latest = getDb()
     .selectDistinctOn([sets.exerciseId], { exerciseId: sets.exerciseId, workoutId: sets.workoutId })
     .from(sets)
@@ -173,6 +182,7 @@ export async function lastSetsByExercise(): Promise<Record<number, { date: strin
 }
 
 export async function listWeights(opts: { from?: string; to?: string } = {}) {
+  await connection(); // DB reads only happen at request time, never during the build
   const conds = [];
   if (opts.from) conds.push(gte(weights.date, opts.from));
   if (opts.to) conds.push(lte(weights.date, opts.to));

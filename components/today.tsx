@@ -92,7 +92,7 @@ export function TodayView(p: TodayProps) {
         {p.trackers.length === 0 ? (
           <p className="box px-4 py-8 text-center text-sm text-fg-muted">
             Nothing to track yet.{" "}
-            <Link href="/settings" className="text-accent">
+            <Link transitionTypes={["nav-forward"]} href="/settings" className="text-accent">
               Choose trackers
             </Link>
           </p>
@@ -133,7 +133,7 @@ export function TodayView(p: TodayProps) {
           ) : (
             <ul className="box divide-y divide-border">
               {sorted.map((e) => (
-                <li key={e.id} className="flex h-12 items-center gap-3 pr-1 pl-4">
+                <li key={e.id} className={`flex h-12 items-center gap-3 pr-1 pl-4 ${e.id < 0 ? "animate-row" : ""}`}>
                   <span className="w-11 text-sm text-fg-muted tnum">{e.at ? timeOf(new Date(e.at)) : "—"}</span>
                   <Icon name={e.kind} className="text-fg-muted" />
                   <span className="flex-1 text-sm">{COUNTERS[e.kind].label}</span>
@@ -184,7 +184,7 @@ function DayNav({ date, today }: { date: string; today: string }) {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-bg/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="flex h-14 items-center gap-1 px-2">
-        <Link href={dayHref(addDays(date, -1), today)} className="btn btn-invisible size-11 px-0" aria-label="Previous day">
+        <Link transitionTypes={["nav-back"]} href={dayHref(addDays(date, -1), today)} className="btn btn-invisible size-11 px-0" aria-label="Previous day">
           <Icon name="chevronLeft" className="size-5" />
         </Link>
         <label className="relative flex flex-1 flex-col items-center leading-tight">
@@ -194,13 +194,16 @@ function DayNav({ date, today }: { date: string; today: string }) {
             type="date"
             value={date}
             max={today}
-            onChange={(e) => e.target.value && router.push(dayHref(e.target.value, today))}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v && v !== date) router.push(dayHref(v, today), { transitionTypes: [v < date ? "nav-back" : "nav-forward"] });
+            }}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             aria-label="Pick a day"
           />
         </label>
         {date < today ? (
-          <Link href={dayHref(addDays(date, 1), today)} className="btn btn-invisible size-11 px-0" aria-label="Next day">
+          <Link transitionTypes={["nav-forward"]} href={dayHref(addDays(date, 1), today)} className="btn btn-invisible size-11 px-0" aria-label="Next day">
             <Icon name="chevronRight" className="size-5" />
           </Link>
         ) : (
@@ -211,7 +214,7 @@ function DayNav({ date, today }: { date: string; today: string }) {
   );
 }
 
-const tile = "box relative flex flex-col overflow-hidden p-3 text-left select-none touch-manipulation";
+const tile = "box relative flex flex-col overflow-hidden p-3 text-left select-none touch-manipulation transition-transform duration-150 active:scale-[0.97]";
 
 function TileLabel({ id, children }: { id: TrackerId; children?: React.ReactNode }) {
   return (
@@ -241,6 +244,13 @@ function CounterTile({
   onLog: () => void;
 }) {
   const over = info.limit !== undefined && count > info.limit;
+  // Bump the number when it changes (not on first render).
+  const [prev, setPrev] = useState(count);
+  const [bumps, setBumps] = useState(0);
+  if (prev !== count) {
+    setPrev(count);
+    setBumps((b) => b + 1);
+  }
   const sub = [
     info.period === "week" ? "this week" : null,
     !isToday ? "tap to add" : last ? `${timeOf(last)} · ${now - last.getTime() < 60_000 ? "just now" : `${formatElapsed(now - last.getTime())} ago`}` : null,
@@ -251,7 +261,9 @@ function CounterTile({
         <Icon name="plus" className="ml-auto text-accent" />
       </TileLabel>
       <span className="mt-auto text-3xl leading-none font-semibold tnum">
-        {count}
+        <span key={bumps} className={bumps ? "animate-bump" : undefined}>
+          {count}
+        </span>
         {info.limit !== undefined && <span className={`text-lg font-normal ${over ? "text-danger" : "text-fg-muted"}`}> / {info.limit}</span>}
       </span>
       <span className="mt-1.5 h-4 truncate text-xs text-fg-muted tnum">{sub.join(" · ")}</span>
@@ -269,7 +281,7 @@ function WorkoutTile({ date, today, workouts, thisWeek }: { date: string; today:
   const week = <span className="ml-auto text-xs font-normal tnum">{thisWeek} this week</span>;
   if (!workouts.length) {
     return (
-      <Link href={logHref} className={`${tile} col-span-2 gap-2 active:bg-bg-inset`}>
+      <Link transitionTypes={["nav-forward"]} href={logHref} className={`${tile} col-span-2 gap-2 active:bg-bg-inset`}>
         <TileLabel id="workout">{week}</TileLabel>
         <span className="flex items-center gap-1.5 text-base font-semibold text-accent">
           <Icon name="plus" /> Log workout
@@ -285,14 +297,14 @@ function WorkoutTile({ date, today, workouts, thisWeek }: { date: string; today:
       <ul className="mt-1">
         {workouts.map((w) => (
           <li key={w.id}>
-            <Link href={`/workouts/${w.id}`} className="flex items-center gap-2 px-3 py-2 active:bg-bg-inset">
+            <Link transitionTypes={["nav-forward"]} href={`/workouts/${w.id}`} className="flex items-center gap-2 px-3 py-2 active:bg-bg-inset">
               <span className="line-clamp-2 flex-1 text-sm">{w.summary}</span>
               <Icon name="chevronRight" className="text-fg-muted" />
             </Link>
           </li>
         ))}
       </ul>
-      <Link href={logHref} className="flex items-center gap-1.5 border-t border-border px-3 py-2.5 text-sm font-medium text-accent active:bg-bg-inset">
+      <Link transitionTypes={["nav-forward"]} href={logHref} className="flex items-center gap-1.5 border-t border-border px-3 py-2.5 text-sm font-medium text-accent active:bg-bg-inset">
         <Icon name="plus" /> Add another
       </Link>
     </div>

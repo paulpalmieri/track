@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
-            className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-lg bg-[#25292e] py-1.5 pr-1.5 pl-4 text-sm text-white shadow-xl"
+            className="animate-toast pointer-events-auto flex min-h-11 items-center gap-3 rounded-lg bg-[#25292e] py-1.5 pr-1.5 pl-4 text-sm text-white shadow-xl"
           >
             <span>{toast.message}</span>
             {toast.action && (

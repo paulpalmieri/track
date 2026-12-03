@@ -25,7 +25,7 @@ export async function WorkoutStats() {
         title="Workouts"
         back={{ href: "/stats", label: "Stats" }}
         action={
-          <Link href="/log" className="btn btn-invisible size-10 px-0 text-accent" aria-label="Log workout">
+          <Link transitionTypes={["nav-forward"]} href="/log" className="btn btn-invisible size-10 px-0 text-accent" aria-label="Log workout">
             <Icon name="plus" className="size-5" />
           </Link>
         }
@@ -47,7 +47,7 @@ export async function WorkoutStats() {
           </div>
         </Section>
 
-        <Section title="Recent" action={<Link href="/workouts" className={link}>All</Link>}>
+        <Section title="Recent" action={<Link transitionTypes={["nav-forward"]} href="/workouts" className={link}>All</Link>}>
           {recent.length ? (
             <ul className="box">
               {recent.map((w) => (
@@ -60,11 +60,11 @@ export async function WorkoutStats() {
         </Section>
 
         {exercises.length > 0 && (
-          <Section title="Exercises" action={<Link href="/exercises" className={link}>All</Link>}>
+          <Section title="Exercises" action={<Link transitionTypes={["nav-forward"]} href="/exercises" className={link}>All</Link>}>
             <ul className="box divide-y divide-border">
               {exercises.slice(0, 8).map((e) => (
                 <li key={e.id}>
-                  <Link href={`/exercises/${e.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-bg-inset">
+                  <Link transitionTypes={["nav-forward"]} href={`/exercises/${e.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-bg-inset">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{e.name}</span>
                       <span className="block text-xs text-fg-muted">{e.lastDate ? `last ${relativeDay(e.lastDate, today)}` : "never done"}</span>

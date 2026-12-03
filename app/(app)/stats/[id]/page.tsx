@@ -7,21 +7,24 @@ import { CounterStats } from "./counter-stats";
 import { MeasureStats } from "./measure-stats";
 import { MoodStats } from "./mood-stats";
 import { WorkoutStats } from "./workout-stats";
+import { PageTransition } from "@/components/transitions";
 
 export default function TrackerStatsPage({ params, searchParams }: PageProps<"/stats/[id]">) {
   return (
-    <Suspense
-      fallback={
-        <>
-          <TopBar title="" back={{ href: "/stats", label: "Stats" }} />
-          <Page>
-            <Skeleton className="h-[480px]" />
-          </Page>
-        </>
-      }
-    >
-      <TrackerStats params={params} searchParams={searchParams} />
-    </Suspense>
+    <PageTransition>
+      <Suspense
+        fallback={
+          <>
+            <TopBar title="" back={{ href: "/stats", label: "Stats" }} />
+            <Page>
+              <Skeleton className="h-[480px]" />
+            </Page>
+          </>
+        }
+      >
+        <TrackerStats params={params} searchParams={searchParams} />
+      </Suspense>
+    </PageTransition>
   );
 }
 

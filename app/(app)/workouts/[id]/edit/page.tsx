@@ -6,23 +6,26 @@ import { FormSkeleton } from "@/components/ui";
 import { WorkoutForm } from "@/components/workout-form";
 import { getWorkout, lastSetsByExercise, listExercises } from "@/lib/queries";
 import { getToday } from "@/lib/request";
+import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Edit workout" };
 
 export default function EditWorkoutPage({ params }: PageProps<"/workouts/[id]/edit">) {
   return (
-    <>
-      <Suspense fallback={<TopBar title="Edit workout" />}>
-        {params.then(({ id }) => (
-          <TopBar title="Edit workout" back={{ href: `/workouts/${id}`, label: "Workout" }} />
-        ))}
-      </Suspense>
-      <Page>
-        <Suspense fallback={<FormSkeleton />}>
-          <EditForm params={params} />
+    <PageTransition>
+      <>
+        <Suspense fallback={<TopBar title="Edit workout" />}>
+          {params.then(({ id }) => (
+            <TopBar title="Edit workout" back={{ href: `/workouts/${id}`, label: "Workout" }} />
+          ))}
         </Suspense>
-      </Page>
-    </>
+        <Page>
+          <Suspense fallback={<FormSkeleton />}>
+            <EditForm params={params} />
+          </Suspense>
+        </Page>
+      </>
+    </PageTransition>
   );
 }
 

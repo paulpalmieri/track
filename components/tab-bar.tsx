@@ -19,6 +19,7 @@ export function TabBarLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Main"
+      style={{ viewTransitionName: "tab-bar" }}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <div className="mx-auto grid h-14 max-w-xl grid-cols-3">
@@ -28,6 +29,7 @@ export function TabBarLinks({ pathname }: { pathname: string | null }) {
             <Link
               key={t.href}
               href={t.href}
+              transitionTypes={["tab"]}
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? "text-fg" : "text-fg-muted"}`}
             >

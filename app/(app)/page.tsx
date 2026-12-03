@@ -7,12 +7,15 @@ import { getCounterSummaries } from "@/lib/habits";
 import { activityByDay, getMood, getTodayTrackers, listEvents, listWaists, listWeights, listWorkouts } from "@/lib/queries";
 import { getNow, getToday } from "@/lib/request";
 import { COUNTER_KINDS, type CounterKind } from "@/lib/trackers";
+import { PageTransition, Reveal } from "@/components/transitions";
 
 export default function TodayPage({ searchParams }: PageProps<"/">) {
   return (
-    <Suspense fallback={<TodaySkeleton />}>
-      <Today searchParams={searchParams} />
-    </Suspense>
+    <PageTransition>
+      <Suspense fallback={<TodaySkeleton />}>
+        <Today searchParams={searchParams} />
+      </Suspense>
+    </PageTransition>
   );
 }
 
@@ -47,23 +50,24 @@ async function Today({ searchParams }: { searchParams: PageProps<"/">["searchPar
   });
 
   return (
-    <TodayView
-      key={date}
-      date={date}
-      today={today}
-      now={now}
-      trackers={trackers}
-      events={events.map((e) => ({ id: e.id, kind: e.kind, at: e.at?.toISOString() ?? null }))}
-      counters={counters}
-      workouts={workouts.map((w) => ({
-        id: w.id,
-        summary: w.exercises.map((e) => `${e.name} ${formatSets(e.sets, e.kind)}`).join(" · ") || "Empty workout",
-      }))}
-      workoutsThisWeek={week.reduce((n, d) => n + d.workouts, 0)}
-      weight={measure(weights.map((w) => ({ date: w.date, value: w.kg })))}
-      waist={measure(waists.map((w) => ({ date: w.date, value: w.cm })))}
-      mood={mood}
-    />
+    <Reveal key={date}>
+      <TodayView
+        date={date}
+        today={today}
+        now={now}
+        trackers={trackers}
+        events={events.map((e) => ({ id: e.id, kind: e.kind, at: e.at?.toISOString() ?? null }))}
+        counters={counters}
+        workouts={workouts.map((w) => ({
+          id: w.id,
+          summary: w.exercises.map((e) => `${e.name} ${formatSets(e.sets, e.kind)}`).join(" · ") || "Empty workout",
+        }))}
+        workoutsThisWeek={week.reduce((n, d) => n + d.workouts, 0)}
+        weight={measure(weights.map((w) => ({ date: w.date, value: w.kg })))}
+        waist={measure(waists.map((w) => ({ date: w.date, value: w.cm })))}
+        mood={mood}
+      />
+    </Reveal>
   );
 }
 

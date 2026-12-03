@@ -8,19 +8,22 @@ import { relativeDay } from "@/lib/dates";
 import { formatValueWithUnit } from "@/lib/format";
 import { listExercises } from "@/lib/queries";
 import { getToday } from "@/lib/request";
+import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Exercises" };
 
 export default function ExercisesPage({ searchParams }: PageProps<"/exercises">) {
   return (
-    <>
-      <TopBar title="Exercises" back={{ href: "/stats/workout", label: "Workouts" }} />
-      <Page>
-        <Suspense fallback={<Skeleton className="h-80" />}>
-          <ExerciseTable searchParams={searchParams} />
-        </Suspense>
-      </Page>
-    </>
+    <PageTransition>
+      <>
+        <TopBar title="Exercises" back={{ href: "/stats/workout", label: "Workouts" }} />
+        <Page>
+          <Suspense fallback={<Skeleton className="h-80" />}>
+            <ExerciseTable searchParams={searchParams} />
+          </Suspense>
+        </Page>
+      </>
+    </PageTransition>
   );
 }
 
@@ -42,7 +45,7 @@ async function ExerciseTable({ searchParams }: { searchParams: PageProps<"/exerc
         />
       )}
       {exercises.length === 0 ? (
-        <Blankslate title={showArchived ? "No archived exercises" : "No exercises yet"} action={!showArchived && <Link href="/log" className="btn btn-primary">Log a workout</Link>}>
+        <Blankslate title={showArchived ? "No archived exercises" : "No exercises yet"} action={!showArchived && <Link transitionTypes={["nav-forward"]} href="/log" className="btn btn-primary">Log a workout</Link>}>
           {!showArchived && "Add an exercise from the workout form, e.g. “Push-ups” (reps) or “Plank” (time)."}
         </Blankslate>
       ) : (
@@ -59,7 +62,7 @@ async function ExerciseTable({ searchParams }: { searchParams: PageProps<"/exerc
               {exercises.map((e) => (
                 <tr key={e.id} className="border-b border-border last:border-0 hover:bg-bg-subtle">
                   <td className="px-4 py-2.5">
-                    <Link href={`/exercises/${e.id}`} className="font-semibold text-accent hover:underline">
+                    <Link transitionTypes={["nav-forward"]} href={`/exercises/${e.id}`} className="font-semibold text-accent hover:underline">
                       {e.name}
                     </Link>{" "}
                     <Label>{e.kind === "time" ? "time" : "reps"}</Label>

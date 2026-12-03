@@ -6,19 +6,22 @@ import { WorkoutForm } from "@/components/workout-form";
 import { DATE_RE } from "@/lib/dates";
 import { lastSetsByExercise, listExercises } from "@/lib/queries";
 import { getToday } from "@/lib/request";
+import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Log workout" };
 
 export default function LogPage({ searchParams }: PageProps<"/log">) {
   return (
-    <>
-      <TopBar title="Log workout" back={{ href: "/", label: "Today" }} />
-      <Page>
-        <Suspense fallback={<FormSkeleton />}>
-          <LogForm searchParams={searchParams} />
-        </Suspense>
-      </Page>
-    </>
+    <PageTransition>
+      <>
+        <TopBar title="Log workout" back={{ href: "/", label: "Today" }} />
+        <Page>
+          <Suspense fallback={<FormSkeleton />}>
+            <LogForm searchParams={searchParams} />
+          </Suspense>
+        </Page>
+      </>
+    </PageTransition>
   );
 }
 

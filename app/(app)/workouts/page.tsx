@@ -7,6 +7,7 @@ import { Blankslate, Skeleton } from "@/components/ui";
 import { WorkoutRow } from "@/components/workout-summary";
 import { countWorkouts, listWorkouts } from "@/lib/queries";
 import { getToday } from "@/lib/request";
+import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = { title: "Workouts" };
 
@@ -14,22 +15,24 @@ const PAGE_SIZE = 30;
 
 export default function WorkoutsPage({ searchParams }: PageProps<"/workouts">) {
   return (
-    <>
-      <TopBar
-        title="All workouts"
-        back={{ href: "/stats/workout", label: "Workouts" }}
-        action={
-          <Link href="/log" className="btn btn-invisible size-10 px-0 text-accent" aria-label="Log workout">
-            <Icon name="plus" className="size-5" />
-          </Link>
-        }
-      />
-      <Page>
-        <Suspense fallback={<Skeleton className="h-96" />}>
-          <WorkoutList searchParams={searchParams} />
-        </Suspense>
-      </Page>
-    </>
+    <PageTransition>
+      <>
+        <TopBar
+          title="All workouts"
+          back={{ href: "/stats/workout", label: "Workouts" }}
+          action={
+            <Link transitionTypes={["nav-forward"]} href="/log" className="btn btn-invisible size-10 px-0 text-accent" aria-label="Log workout">
+              <Icon name="plus" className="size-5" />
+            </Link>
+          }
+        />
+        <Page>
+          <Suspense fallback={<Skeleton className="h-96" />}>
+            <WorkoutList searchParams={searchParams} />
+          </Suspense>
+        </Page>
+      </>
+    </PageTransition>
   );
 }
 
@@ -44,7 +47,7 @@ async function WorkoutList({ searchParams }: { searchParams: PageProps<"/workout
 
   if (!total) {
     return (
-      <Blankslate title="No workouts yet" action={<Link href="/log" className="btn btn-primary">Log a workout</Link>}>
+      <Blankslate title="No workouts yet" action={<Link transitionTypes={["nav-forward"]} href="/log" className="btn btn-primary">Log a workout</Link>}>
         Everything you log will be listed here.
       </Blankslate>
     );
